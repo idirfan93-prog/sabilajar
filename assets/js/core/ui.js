@@ -185,10 +185,11 @@
       '<input id="cl-tanggal" type="date" class="form-input" value="' + escapeHtml(today) + '" required>' +
       '</div>' +
       '</div>' +
-      '<div class="form-group">' +
-      '<label class="form-label" for="cl-items">Poin Perubahan (1 baris = 1 poin)</label>' +
-      '<textarea id="cl-items" rows="3" class="form-textarea" placeholder="Tulis pembaruan yang dilakukan..." required></textarea>' +
+            '<div class="form-group">' +
+      '<label class="form-label" for="cl-items">Isi Changelog (Tempel JSON atau 1 baris = 1 poin)</label>' +
+      '<textarea id="cl-items" rows="5" class="form-textarea" placeholder=\'{"Ditambahkan":["Fitur baru"],"Diperbaiki":["Perbaikan bug"]}\' required></textarea>' +
       '</div>' +
+
       '<button type="submit" class="btn btn-primary btn-block" id="cl-submit">Simpan Changelog</button>' +
       '</form>' +
       '<div id="cl-list"><div class="skeleton"></div></div>' +
@@ -200,30 +201,84 @@
     const form = backdrop.querySelector('#cl-form');
     const submitBtn = backdrop.querySelector('#cl-submit');
 
+        function getCategoryMeta(label) {
+      const lower = String(label || '').toLowerCase();
+      if (lower.includes('tambah')) return { title: 'Ditambahkan', cls: 'cl-badge-add' };
+      if (lower.includes('ubah')) return { title: 'Diubah', cls: 'cl-badge-change' };
+      if (lower.includes('perbaik')) return { title: 'Diperbaiki', cls: 'cl-badge-fix' };
+      if (lower.includes('hapus')) return { title: 'Dihapus', cls: 'cl-badge-remove' };
+      return null;
+    }
+
+    function buildGroupsHtml(rawItems) {
+      const arr = Array.isArray(rawItems) ? rawItems : [];
+      if (arr.length === 0) return '<p>Tidak ada rincian perubahan.</p>';
+
+      const joined = arr.join('\n').trim();
+      if (joined.startsWith('{') && joined.endsWith('}')) {
+        try {
+          const obj = JSON.parse(joined);
+          const keys = Object.keys(obj);
+          if (keys.length > 0) {
+            return keys.map((k) => {
+              const vals = Array.isArray(obj[k]) ? obj[k] : [String(obj[k])];
+              const cleanVals = vals.filter((v) => String(v || '').trim() !== '');
+              if (cleanVals.length === 0) return '';
+              const meta = getCategoryMeta(k) || { title: k, cls: 'cl-badge-change' };
+              const lis = cleanVals.map((v) => '<li>' + escapeHtml(v) + '</li>').join('');
+              return '<div class="cl-group"><span class="cl-badge ' + meta.cls + '">' + escapeHtml(meta.title) + '</span><ul>' + lis + '</ul></div>';
+            }).join('');
+          }
+        } catch (err) {}
+      }
+
+      const groups = [];
+      let current = { meta: { title: 'Perubahan', cls: 'cl-badge-change' }, items: [] };
+
+      arr.forEach((line) => {
+        const cleaned = String(line || '').replace(/^[•\-*]\s*/, '').trim();
+        if (!cleaned) return;
+
+        const isHeader = /^(ditambahkan|diubah|diperbaiki|dihapus)\s*:?$/i.test(cleaned);
+        if (isHeader) {
+          if (current.items.length > 0) groups.push(current);
+          current = { meta: getCategoryMeta(cleaned), items: [] };
+          return;
+        }
+        current.items.push(cleaned);
+      });
+
+      if (current.items.length > 0) groups.push(current);
+
+      return groups.map((g) => {
+        const lis = g.items.map((v) => '<li>' + escapeHtml(v) + '</li>').join('');
+        return '<div class="cl-group"><span class="cl-badge ' + g.meta.cls + '">' + escapeHtml(g.meta.title) + '</span><ul>' + lis + '</ul></div>';
+      }).join('');
+    }
+
     function renderLogs(logs) {
       if (!logs || logs.length === 0) {
         listEl.innerHTML = '<div class="empty-state"><p>Belum ada catatan changelog tersimpan.</p></div>';
         return;
       }
       listEl.innerHTML = logs.map((entry) => {
-        const items = (Array.isArray(entry.Items) ? entry.Items : [])
-          .map((t) => '<li>' + escapeHtml(t) + '</li>')
-          .join('');
+        const bodyHtml = buildGroupsHtml(entry.Items);
         const tgl = window.SabilajarUtils && window.SabilajarUtils.formatTanggal
           ? window.SabilajarUtils.formatTanggal(entry.Tanggal)
           : entry.Tanggal;
         return (
           '<div class="changelog-entry">' +
-          '<div class="topbar-actions" style="justify-content:space-between;">' +
+          '<div class="topbar-actions" style="justify-content:space-between;width:100%;">' +
           '<div><strong>' + escapeHtml(entry.Versi) + '</strong> · <small>' + escapeHtml(tgl) + '</small></div>' +
           '<button type="button" class="btn btn-danger" data-delete-log="' + escapeHtml(entry.ID_Log) + '" style="padding:4px 8px;font-size:12px;">Hapus</button>' +
           '</div>' +
-          '<ul>' + items + '</ul>' +
+          bodyHtml +
           '</div>'
         );
       }).join('');
       refreshIcons();
     }
+
 
     async function loadLogs() {
       const res = await window.SabilajarApi.call('changelog.list', {});
@@ -241,8 +296,14 @@
 
       const versi = backdrop.querySelector('#cl-versi').value.trim();
       const tanggal = backdrop.querySelector('#cl-tanggal').value;
-      const rawItems = backdrop.querySelector('#cl-items').value;
-      const items = rawItems.split('\n').map((s) => s.trim()).filter(Boolean);
+            const rawItems = backdrop.querySelector('#cl-items').value.trim();
+      let items = [];
+      if (rawItems.startsWith('{') && rawItems.endsWith('}')) {
+        items = [rawItems];
+      } else {
+        items = rawItems.split('\n').map((s) => s.trim()).filter(Boolean);
+      }
+
 
       if (!versi || items.length === 0) {
         errEl.textContent = 'Versi dan minimal 1 poin perubahan wajib diisi.';
