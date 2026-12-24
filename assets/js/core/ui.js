@@ -571,10 +571,20 @@
     }
     return false;
   }
+  
+  function injectFavicon() {
+    if (document.querySelector('link[rel*="icon"]')) return;
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/png';
+    link.href = '/assets/img/logo-sabilajar.png';
+    document.head.appendChild(link);
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     if (checkAppVersionRefresh()) return;
     const user = window.SabilajarAuth ? window.SabilajarAuth.getUser() : null;
+    injectFavicon();
     enhanceNavIcons();
     injectSidebarVersion(user);
     injectMobileDrawer();
