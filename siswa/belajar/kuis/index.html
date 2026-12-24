@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan Kuis — SABILAJAR Siswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/siswa/kuis.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="siswaKuis" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Portal Siswa</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/siswa" class="nav-link">Beranda</a>
+        <a href="/siswa/belajar" class="nav-link active">Belajar & Kuis</a>
+        <a href="/siswa/rapor" class="nav-link">Rapor Saya</a>
+        <a href="/siswa/profil" class="nav-link">Jadwal & Profil</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Latihan Soal</h1>
+        <div class="topbar-actions">
+          <a href="/siswa/belajar" class="btn btn-outline">Kembali ke Materi</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="hero-card" x-show="hasil" style="margin-bottom: 16px;">
+          <div>Hasil Latihan Kamu</div>
+          <div class="kpi-value tabular-nums" x-text="hasil ? ('Skor: ' + hasil.skor) : ''"></div>
+          <div x-text="hasil ? ('Benar ' + hasil.benar + ' dari ' + hasil.totalSoal + ' soal (Percobaan ke-' + hasil.percobaan + ')') : ''"></div>
+          <div class="topbar-actions" style="margin-top: 12px;">
+            <button type="button" class="btn btn-outline" @click="ulangiKuis">Coba Lagi</button>
+            <a href="/siswa/belajar" class="btn btn-accent">Kembali Belajar</a>
+          </div>
+        </section>
+
+        <div x-show="loading" class="skeleton"></div>
+
+        <div class="empty-state" x-show="!loading && !errorMessage && soalList.length === 0">
+          <div class="empty-state-title">Belum Ada Soal Latihan</div>
+          <p>Tentor belum menambahkan soal kuis untuk materi ini.</p>
+          <a href="/siswa/belajar" class="btn btn-primary">Kembali ke Daftar Materi</a>
+        </div>
+
+        <form @submit.prevent="submitKuis" x-show="!loading && soalList.length > 0">
+          <template x-for="(q, idx) in soalList" :key="q.ID_Kuis">
+            <article class="card" style="margin-bottom: 16px;">
+              <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
+                <span class="badge badge-sky" x-text="'Soal ' + (idx + 1)"></span>
+                <span
+                  class="badge"
+                  x-show="hasil && getPembahasan(q.ID_Kuis)"
+                  :class="getPembahasan(q.ID_Kuis) && getPembahasan(q.ID_Kuis).Benar ? 'badge-success' : 'badge-danger'"
+                  x-text="getPembahasan(q.ID_Kuis) && getPembahasan(q.ID_Kuis).Benar ? 'Benar' : 'Perlu Cek'"
+                ></span>
+              </div>
+
+              <p><strong x-text="q.Pertanyaan"></strong></p>
+
+              <div x-show="q.Gambar_URL" style="margin-bottom: 12px;">
+                <img :src="q.Gambar_URL" alt="Gambar soal" style="max-width: 100%; border-radius: 8px;">
+              </div>
+
+              <div class="grid-2">
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'A' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'A')" x-text="'A. ' + q.Opsi_A"></button>
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'B' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'B')" x-text="'B. ' + q.Opsi_B"></button>
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'C' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'C')" x-text="'C. ' + q.Opsi_C"></button>
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'D' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'D')" x-text="'D. ' + q.Opsi_D"></button>
+              </div>
+
+              <div class="alert alert-success" style="margin-top: 12px;" x-show="hasil && getPembahasan(q.ID_Kuis)">
+                <div><strong>Kunci Jawaban:</strong> <span x-text="getPembahasan(q.ID_Kuis) ? getPembahasan(q.ID_Kuis).Kunci : ''"></span></div>
+                <div x-show="getPembahasan(q.ID_Kuis) && getPembahasan(q.ID_Kuis).Pembahasan" x-text="getPembahasan(q.ID_Kuis).Pembahasan"></div>
+              </div>
+            </article>
+          </template>
+
+          <button type="submit" class="btn btn-primary btn-block" x-show="!hasil" :disabled="submitting">
+            <span x-show="!submitting">Kirim Jawaban & Lihat Nilai</span>
+            <span x-show="submitting">Menilai jawaban...</span>
+          </button>
+        </form>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/siswa" class="bottom-nav-item">Beranda</a>
+      <a href="/siswa/belajar" class="bottom-nav-item active">Belajar</a>
+      <a href="/siswa/rapor" class="bottom-nav-item">Rapor</a>
+      <a href="/siswa/profil" class="bottom-nav-item">Profil</a>
+    </nav>
+  </div>
+</body>
+</html>
