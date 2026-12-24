@@ -11,7 +11,7 @@ document.addEventListener('alpine:init', () => {
     siswaList: [],
     sesiList: [],
     form: {
-      Tanggal: new Date().toISOString().slice(0, 10),
+      Tanggal: window.SabilajarUtils.todayLocal(),
       ID_Kelas: '',
       Status_Tentor: 'hadir',
       Materi_Diajarkan: '',
