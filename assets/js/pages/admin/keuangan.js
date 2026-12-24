@@ -88,7 +88,7 @@ document.addEventListener('alpine:init', () => {
       const res = await window.SabilajarApi.call('spp.pay', {
         ID_Transaksi: item.ID_Transaksi,
         Metode: 'tunai',
-        Tanggal_Bayar: new Date().toISOString().slice(0, 10)
+        Tanggal_Bayar: window.SabilajarUtils.todayLocal()
       });
       this.showToast(res.message || (res.success ? 'SPP ditandai lunas.' : 'Gagal mencatat pembayaran SPP.'));
       if (res.success) {
@@ -101,7 +101,7 @@ document.addEventListener('alpine:init', () => {
         ID_Tentor: item.ID_Tentor,
         Bulan: item.Bulan,
         Metode: 'transfer',
-        Tanggal: new Date().toISOString().slice(0, 10)
+        Tanggal: window.SabilajarUtils.todayLocal()
       });
       this.showToast(res.message || (res.success ? 'Honor tentor dicatat.' : 'Gagal mencatat honor tentor.'));
       if (res.success) {
@@ -111,7 +111,7 @@ document.addEventListener('alpine:init', () => {
 
     openKasForm() {
       this.kasForm = {
-        Tanggal: new Date().toISOString().slice(0, 10),
+        Tanggal: window.SabilajarUtils.todayLocal(),
         Tipe: 'keluar',
         Kategori: 'Operasional Belajar & ATK',
         Deskripsi: '',
