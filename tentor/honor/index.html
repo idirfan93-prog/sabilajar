@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Honor — SABILAJAR Tentor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/tentor/honor.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="tentorHonor" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Tentor</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/tentor" class="nav-link">Beranda</a>
+        <a href="/tentor/absensi" class="nav-link">Absensi & Jurnal</a>
+        <a href="/tentor/lms" class="nav-link">Materi & Kuis</a>
+        <a href="/tentor/rapor" class="nav-link">Rapor Siswa</a>
+        <a href="/tentor/honor" class="nav-link active">Rekap Honor</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Rekap Honor Saya</h1>
+        <div class="topbar-actions">
+          <input type="month" class="form-input" x-model="bulanFilter" @change="loadHonor">
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <div x-show="loading" class="skeleton"></div>
+
+        <div class="empty-state" x-show="!loading && !rekap">
+          <div class="empty-state-title">Belum Ada Rekap Honor</div>
+          <p>Rekap honor bulan ini belum tersedia. Pastikan jurnal mengajar sudah divalidasi Admin.</p>
+        </div>
+
+        <section x-show="!loading && rekap">
+          <div class="hero-card" style="margin-bottom: 16px;">
+            <div>Estimasi Honor Bulan <strong x-text="rekap ? rekap.Bulan : bulanFilter"></strong></div>
+            <div class="kpi-value tabular-nums" x-text="rekap ? formatRupiah(rekap.Total_Honor) : 'Rp0'"></div>
+            <div style="margin-top: 8px;">
+              <span class="badge badge-success" x-show="rekap && rekap.Sudah_Dibayar">Sudah Dibayar</span>
+              <span class="badge badge-warning" x-show="rekap && !rekap.Sudah_Dibayar">Menunggu Pembayaran</span>
+            </div>
+          </div>
+
+          <div class="grid-kpi">
+            <div class="card">
+              <div class="kpi-label">Sesi Valid (Hadir)</div>
+              <div class="kpi-value tabular-nums" x-text="rekap ? rekap.Sesi_Valid : 0"></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Tarif per Sesi</div>
+              <div class="kpi-value tabular-nums" x-text="rekap ? formatRupiah(rekap.Tarif_Per_Sesi) : 'Rp0'"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/tentor" class="bottom-nav-item">Beranda</a>
+      <a href="/tentor/absensi" class="bottom-nav-item">Absensi</a>
+      <a href="/tentor/lms" class="bottom-nav-item">LMS</a>
+      <a href="/tentor/rapor" class="bottom-nav-item">Rapor</a>
+      <a href="/tentor/honor" class="bottom-nav-item active">Honor</a>
+    </nav>
+  </div>
+</body>
+</html>
