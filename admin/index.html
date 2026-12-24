@@ -60,51 +60,78 @@
         <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
 
         <section class="hero-card">
-          <div x-show="user">Halo, <strong x-text="user ? user.nama : 'Admin'"></strong></div>
-          <div class="tabular-nums kpi-value" x-text="formatRupiah(stats.profitBulanIni)"></div>
-          <div>
-            Profit Bersih Bulan <span x-text="stats.bulan || '-'"></span>
-            · Pemasukan <strong class="tabular-nums" x-text="formatRupiah(stats.pemasukanBulanIni)"></strong>
-            · Pengeluaran <strong class="tabular-nums" x-text="formatRupiah(stats.pengeluaranBulanIni)"></strong>
+          <div class="hero-grid">
+            <div class="hero-info">
+              <span class="hero-date" x-text="todayLabel"></span>
+              <h2 class="hero-title" x-text="'Halo, ' + (user ? user.nama : 'Administrator')"></h2>
+              <p class="hero-status" x-text="loading ? 'Memuat ringkasan harian...' : statusMessage"></p>
+            </div>
+            <div class="hero-actions">
+              <a href="/admin/tentor" class="btn hero-btn-ghost">
+                <i data-lucide="clipboard-check"></i>
+                <span>Cek Validasi</span>
+              </a>
+              <a href="/admin/siswa" class="btn hero-btn-light">
+                <i data-lucide="user-plus"></i>
+                <span>Tambah Siswa</span>
+              </a>
+            </div>
           </div>
         </section>
 
         <section class="grid-kpi" style="margin-top: 16px;">
-          <div class="card">
+          <a href="/admin/siswa" class="card kpi-card-link">
             <div class="kpi-label">Siswa Aktif</div>
             <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.siswaAktif"></div>
             <div class="skeleton" x-show="loading"></div>
-          </div>
+          </a>
 
-          <div class="card">
+          <a href="/admin/tentor" class="card kpi-card-link">
             <div class="kpi-label">Tentor Aktif</div>
             <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.tentorAktif"></div>
             <div class="skeleton" x-show="loading"></div>
-          </div>
+          </a>
 
-          <div class="card">
+          <a href="/admin/tentor" class="card kpi-card-link">
             <div class="kpi-label">Jurnal Pending Validasi</div>
             <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.sesiPending"></div>
             <div class="skeleton" x-show="loading"></div>
-          </div>
+          </a>
 
-          <div class="card">
+          <a href="/admin/keuangan" class="card kpi-card-link">
             <div class="kpi-label">SPP Belum Lunas</div>
             <div class="kpi-value tabular-nums" x-show="!loading" x-text="formatRupiah(stats.sppBelumLunas)"></div>
             <div class="skeleton" x-show="loading"></div>
-          </div>
+          </a>
         </section>
 
         <section class="grid-2" style="margin-top: 16px;">
           <div class="card">
-            <h2 class="topbar-title">Status Integrasi CBT</h2>
-            <p>
-              Sinkronisasi terakhir:
-              <strong x-text="stats.lastCbtSync ? formatTanggal(stats.lastCbtSync) : 'Belum pernah disinkronkan'"></strong>
-            </p>
-            <div class="topbar-actions">
-              <a href="/admin/rapor-tka" class="btn btn-primary">Buka Rapor TKA</a>
-              <button type="button" class="btn btn-outline" @click="syncCbt" :disabled="syncing">Sinkron Ulang</button>
+            <h2 class="topbar-title">Perlu Tindak Lanjut</h2>
+            <div class="todo-list">
+              <a href="/admin/tentor" class="todo-item">
+                <div>
+                  <p class="todo-item-title">Validasi Jurnal Tentor</p>
+                  <p class="todo-item-sub">Periksa laporan mengajar yang menunggu persetujuan</p>
+                </div>
+                <span class="todo-count" :class="stats.sesiPending > 0 ? 'has-pending' : ''" x-text="stats.sesiPending"></span>
+              </a>
+
+              <a href="/admin/masukan" class="todo-item">
+                <div>
+                  <p class="todo-item-title">Kotak Masuk & Kendala</p>
+                  <p class="todo-item-sub">Laporan kendala atau saran baru dari Tentor & Siswa</p>
+                </div>
+                <span class="todo-count" :class="masukanBaru > 0 ? 'has-pending' : ''" x-text="masukanBaru"></span>
+              </a>
+
+              <a href="/admin/keuangan" class="todo-item">
+                <div>
+                  <p class="todo-item-title">Tagihan SPP Belum Lunas</p>
+                  <p class="todo-item-sub" x-text="stats.sppBelumLunas > 0 ? formatRupiah(stats.sppBelumLunas) + ' menunggu pembayaran' : 'Seluruh tagihan bulan ini lunas'"></p>
+                </div>
+                <i data-lucide="chevron-right"></i>
+              </a>
             </div>
           </div>
 
@@ -113,11 +140,26 @@
             <p x-show="stats.siswaAktif === 0 && !loading">
               Data masih kosong. Mulai dari menambahkan Tentor, Kelas, lalu Siswa.
             </p>
-            <div class="topbar-actions">
+            <div class="topbar-actions" style="margin-top: 12px;">
               <a href="/admin/tentor" class="btn btn-outline">Kelola Tentor</a>
               <a href="/admin/kelas" class="btn btn-outline">Kelola Kelas</a>
+              <a href="/admin/keuangan" class="btn btn-outline">Catat Kas</a>
               <a href="/admin/siswa" class="btn btn-navy">Tambah Siswa</a>
             </div>
+          </div>
+        </section>
+
+        <section class="card cbt-compact" style="margin-top: 16px;">
+          <div>
+            <h2 class="topbar-title">Status Integrasi CBT</h2>
+            <p style="margin: 4px 0 0;">
+              Sinkronisasi terakhir:
+              <strong x-text="stats.lastCbtSync ? formatTanggal(stats.lastCbtSync) : 'Belum pernah disinkronkan'"></strong>
+            </p>
+          </div>
+          <div class="topbar-actions">
+            <a href="/admin/rapor-tka" class="btn btn-primary">Buka Rapor TKA</a>
+            <button type="button" class="btn btn-outline" @click="syncCbt" :disabled="syncing">Sinkron Ulang</button>
           </div>
         </section>
       </main>

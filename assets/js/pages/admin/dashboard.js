@@ -6,6 +6,8 @@ document.addEventListener('alpine:init', () => {
     toastMessage: '',
     toastTimer: null,
     errorMessage: '',
+    todayLabel: '',
+    masukanBaru: 0,
     stats: {
       bulan: '',
       siswaAktif: 0,
@@ -19,10 +21,38 @@ document.addEventListener('alpine:init', () => {
       lastCbtSync: ''
     },
 
+    get statusMessage() {
+      const pending = [];
+      if (this.stats.sesiPending > 0) {
+        pending.push(this.stats.sesiPending + ' jurnal pending');
+      }
+      if (this.masukanBaru > 0) {
+        pending.push(this.masukanBaru + ' masukan baru');
+      }
+      if (pending.length === 0) {
+        return 'Semua aman — belum ada tugas tertunda hari ini.';
+      }
+      return 'Ada ' + pending.join(' dan ') + ' yang perlu segera dicek.';
+    },
+
+    formatToday() {
+      try {
+        return new Date().toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      } catch (err) {
+        return '';
+      }
+    },
+
     init() {
       const user = window.SabilajarAuth.requireRole(['admin']);
       if (!user) return;
       this.user = user;
+      this.todayLabel = this.formatToday();
       this.loadDashboard();
     },
 
@@ -36,12 +66,31 @@ document.addEventListener('alpine:init', () => {
           if (data) {
             this.stats = { ...this.stats, ...data };
             this.loading = false;
+            if (window.SabilajarUI && typeof window.SabilajarUI.setNavBadge === 'function') {
+              window.SabilajarUI.setNavBadge('/admin/tentor', this.stats.sesiPending);
+            }
           }
         }
       );
       this.loading = false;
       if (!res.success && res.code !== 'UNAUTHORIZED') {
         this.errorMessage = res.message || 'Gagal memuat ringkasan dashboard.';
+      }
+
+      try {
+        const fbRes = await window.SabilajarApi.call('feedback.list', { Status: 'Baru' });
+        if (fbRes && fbRes.success && Array.isArray(fbRes.data)) {
+          this.masukanBaru = fbRes.data.filter(
+            (item) => String(item.Status || '').toLowerCase() === 'baru'
+          ).length;
+          if (window.SabilajarUI && typeof window.SabilajarUI.setNavBadge === 'function') {
+            window.SabilajarUI.setNavBadge('/admin/masukan', this.masukanBaru);
+          }
+        }
+      } catch (err) {}
+
+      if (window.SabilajarUI && typeof window.SabilajarUI.refreshIcons === 'function') {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
       }
     },
 
@@ -69,7 +118,11 @@ document.addEventListener('alpine:init', () => {
       return window.SabilajarUtils.formatTanggal(val);
     },
 
-    showToast(msg) {
+    showToast(msg, type) {
+      if (window.SabilajarUI && typeof window.SabilajarUI.toast === 'function') {
+        window.SabilajarUI.toast(msg, type || 'info');
+        return;
+      }
       this.toastMessage = msg;
       clearTimeout(this.toastTimer);
       this.toastTimer = setTimeout(() => {
