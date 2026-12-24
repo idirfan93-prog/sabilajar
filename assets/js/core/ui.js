@@ -195,11 +195,34 @@
       '<div id="cl-list"><div class="skeleton"></div></div>' +
       '</div>';
 
-    const listEl = backdrop.querySelector('#cl-list');
+        const listEl = backdrop.querySelector('#cl-list');
     const errEl = backdrop.querySelector('#cl-error');
     const okEl = backdrop.querySelector('#cl-success');
     const form = backdrop.querySelector('#cl-form');
     const submitBtn = backdrop.querySelector('#cl-submit');
+
+    let allLogs = [];
+    let currentPage = 1;
+    const perPage = 5;
+
+    function parseVersionParts(versionStr) {
+      const nums = String(versionStr || '').match(/\d+/g);
+      return nums ? nums.map((n) => parseInt(n, 10)) : [0, 0, 0];
+    }
+
+    function compareChangelog(a, b) {
+      const va = parseVersionParts(a.Versi);
+      const vb = parseVersionParts(b.Versi);
+      const maxLen = Math.max(va.length, vb.length);
+      for (let i = 0; i < maxLen; i++) {
+        const diff = (vb[i] || 0) - (va[i] || 0);
+        if (diff !== 0) return diff;
+      }
+      const dateDiff = String(b.Tanggal || '').localeCompare(String(a.Tanggal || ''));
+      if (dateDiff !== 0) return dateDiff;
+      return String(b.ID_Log || '').localeCompare(String(a.ID_Log || ''));
+    }
+
 
         function getCategoryMeta(label) {
       const lower = String(label || '').toLowerCase();
@@ -256,12 +279,20 @@
       }).join('');
     }
 
-    function renderLogs(logs) {
-      if (!logs || logs.length === 0) {
+        function renderLogs() {
+      if (!allLogs || allLogs.length === 0) {
         listEl.innerHTML = '<div class="empty-state"><p>Belum ada catatan changelog tersimpan.</p></div>';
         return;
       }
-      listEl.innerHTML = logs.map((entry) => {
+
+      const totalPages = Math.max(1, Math.ceil(allLogs.length / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const start = (currentPage - 1) * perPage;
+      const pageItems = allLogs.slice(start, start + perPage);
+
+      const entriesHtml = pageItems.map((entry) => {
         const bodyHtml = buildGroupsHtml(entry.Items);
         const tgl = window.SabilajarUtils && window.SabilajarUtils.formatTanggal
           ? window.SabilajarUtils.formatTanggal(entry.Tanggal)
@@ -276,18 +307,32 @@
           '</div>'
         );
       }).join('');
+
+      let paginationHtml = '';
+      if (totalPages > 1) {
+        paginationHtml =
+          '<div class="cl-pagination">' +
+          '<button type="button" class="btn btn-outline" data-cl-page="' + (currentPage - 1) + '"' + (currentPage <= 1 ? ' disabled' : '') + '>Sebelumnya</button>' +
+          '<span>Halaman ' + currentPage + ' / ' + totalPages + ' (' + allLogs.length + ' versi)</span>' +
+          '<button type="button" class="btn btn-outline" data-cl-page="' + (currentPage + 1) + '"' + (currentPage >= totalPages ? ' disabled' : '') + '>Berikutnya</button>' +
+          '</div>';
+      }
+
+      listEl.innerHTML = entriesHtml + paginationHtml;
       refreshIcons();
     }
 
-
-    async function loadLogs() {
+    async function loadLogs(resetPage) {
       const res = await window.SabilajarApi.call('changelog.list', {});
       if (!res.success) {
         listEl.innerHTML = '<p>Gagal memuat changelog.</p>';
         return;
       }
-      renderLogs(res.data || []);
+      allLogs = (Array.isArray(res.data) ? res.data : []).slice().sort(compareChangelog);
+      if (resetPage) currentPage = 1;
+      renderLogs();
     }
+
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -327,18 +372,28 @@
         return;
       }
 
-      backdrop.querySelector('#cl-items').value = '';
+            backdrop.querySelector('#cl-items').value = '';
       okEl.textContent = res.message || 'Changelog berhasil disimpan.';
       okEl.style.display = 'block';
-      loadLogs();
+      loadLogs(true);
+
     });
 
-    backdrop.addEventListener('click', async (e) => {
+        backdrop.addEventListener('click', async (e) => {
       if (e.target === backdrop || e.target.closest('[data-close-modal]')) {
         backdrop.remove();
         return;
       }
+      const pageBtn = e.target.closest('[data-cl-page]');
+      if (pageBtn && !pageBtn.disabled) {
+        currentPage = parseInt(pageBtn.getAttribute('data-cl-page'), 10) || 1;
+        renderLogs();
+        const modalCard = backdrop.querySelector('.sabilajar-modal-card');
+        if (modalCard) modalCard.scrollTop = 0;
+        return;
+      }
       const delBtn = e.target.closest('[data-delete-log]');
+
       if (delBtn) {
         const idLog = delBtn.getAttribute('data-delete-log');
         delBtn.disabled = true;

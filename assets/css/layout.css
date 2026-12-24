@@ -396,6 +396,25 @@
   color: #991b1b;
 }
 
+.cl-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.cl-pagination .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+
 
 @media (max-width: 960px) {
   .grid-kpi {
