@@ -100,7 +100,7 @@
       '/siswa/profil': 'user'
     };
 
-    document.querySelectorAll('.sidebar-nav a.nav-link').forEach((a) => {
+        document.querySelectorAll('.sidebar-nav a.nav-link, .bottom-nav a.bottom-nav-item').forEach((a) => {
       if (a.querySelector('[data-lucide], svg')) return;
       const href = a.getAttribute('href') || '';
       const iconName = iconMap[href];
@@ -109,6 +109,50 @@
       a.innerHTML = '<i data-lucide="' + iconName + '"></i><span>' + escapeHtml(label) + '</span>';
     });
   }
+
+  function injectMobileDrawer() {
+    const sidebar = document.querySelector('.sidebar');
+    const topbar = document.querySelector('.topbar');
+    if (!sidebar || !topbar) return;
+    if (topbar.querySelector('.mobile-menu-btn')) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'sidebar-backdrop';
+    document.body.appendChild(backdrop);
+
+    const leftWrap = document.createElement('div');
+    leftWrap.className = 'topbar-left';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mobile-menu-btn';
+    btn.setAttribute('aria-label', 'Buka menu');
+    btn.innerHTML = '<i data-lucide="menu"></i>';
+
+    const title = topbar.querySelector('.topbar-title');
+    leftWrap.appendChild(btn);
+    if (title) {
+      leftWrap.appendChild(title);
+    }
+    topbar.insertBefore(leftWrap, topbar.firstChild);
+
+    function closeDrawer() {
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('open');
+    }
+
+    function toggleDrawer() {
+      const isOpen = sidebar.classList.toggle('open');
+      backdrop.classList.toggle('open', isOpen);
+    }
+
+    btn.addEventListener('click', toggleDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    sidebar.querySelectorAll('a.nav-link').forEach((a) => {
+      a.addEventListener('click', closeDrawer);
+    });
+  }
+
 
     function openChangelogModal() {
     const existing = document.getElementById('sabilajar-changelog-modal');
@@ -347,10 +391,12 @@
     openFeedbackModal
   };
 
-  document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
     const user = window.SabilajarAuth ? window.SabilajarAuth.getUser() : null;
     enhanceNavIcons();
     injectSidebarVersion(user);
+    injectMobileDrawer();
     refreshIcons();
   });
+
 })();
