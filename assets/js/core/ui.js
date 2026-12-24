@@ -5,12 +5,57 @@
     }
   }
 
+    function parseVersionParts(versionStr) {
+    const nums = String(versionStr || '').match(/\d+/g);
+    return nums ? nums.map((n) => parseInt(n, 10)) : [0, 0, 0];
+  }
+
+  function compareChangelog(a, b) {
+    const va = parseVersionParts(a.Versi);
+    const vb = parseVersionParts(b.Versi);
+    const maxLen = Math.max(va.length, vb.length);
+    for (let i = 0; i < maxLen; i++) {
+      const diff = (vb[i] || 0) - (va[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    const dateDiff = String(b.Tanggal || '').localeCompare(String(a.Tanggal || ''));
+    if (dateDiff !== 0) return dateDiff;
+    return String(b.ID_Log || '').localeCompare(String(a.ID_Log || ''));
+  }
+
   function getVersionLabel() {
+    const saved = localStorage.getItem('sabilajar_latest_version');
+    if (saved) return saved;
     const v = window.SABILAJAR_CONFIG && window.SABILAJAR_CONFIG.APP_VERSION
       ? window.SABILAJAR_CONFIG.APP_VERSION
       : '1.0.1';
     return 'V.' + v;
   }
+
+  function applyVersionLabel(versi) {
+    const clean = String(versi || '').trim();
+    if (!clean) return;
+    localStorage.setItem('sabilajar_latest_version', clean);
+    document.querySelectorAll('.version-row span').forEach((el) => {
+      el.textContent = clean;
+    });
+    const clInput = document.getElementById('cl-versi');
+    if (clInput && !clInput.dataset.edited) {
+      clInput.value = clean;
+    }
+  }
+
+  async function syncLatestVersion() {
+    if (!window.SabilajarAuth || !window.SabilajarAuth.getToken()) return;
+    if (!window.SabilajarApi) return;
+    const res = await window.SabilajarApi.call('changelog.list', {});
+    if (!res.success || !Array.isArray(res.data) || res.data.length === 0) return;
+    const sorted = res.data.slice().sort(compareChangelog);
+    if (sorted[0] && sorted[0].Versi) {
+      applyVersionLabel(sorted[0].Versi);
+    }
+  }
+
 
   function escapeHtml(str) {
     return String(str || '')
@@ -201,27 +246,17 @@
     const form = backdrop.querySelector('#cl-form');
     const submitBtn = backdrop.querySelector('#cl-submit');
 
-    let allLogs = [];
+        let allLogs = [];
     let currentPage = 1;
     const perPage = 5;
 
-    function parseVersionParts(versionStr) {
-      const nums = String(versionStr || '').match(/\d+/g);
-      return nums ? nums.map((n) => parseInt(n, 10)) : [0, 0, 0];
+    const clVersiInput = backdrop.querySelector('#cl-versi');
+    if (clVersiInput) {
+      clVersiInput.addEventListener('input', () => {
+        clVersiInput.dataset.edited = '1';
+      });
     }
 
-    function compareChangelog(a, b) {
-      const va = parseVersionParts(a.Versi);
-      const vb = parseVersionParts(b.Versi);
-      const maxLen = Math.max(va.length, vb.length);
-      for (let i = 0; i < maxLen; i++) {
-        const diff = (vb[i] || 0) - (va[i] || 0);
-        if (diff !== 0) return diff;
-      }
-      const dateDiff = String(b.Tanggal || '').localeCompare(String(a.Tanggal || ''));
-      if (dateDiff !== 0) return dateDiff;
-      return String(b.ID_Log || '').localeCompare(String(a.ID_Log || ''));
-    }
 
 
         function getCategoryMeta(label) {
@@ -328,9 +363,13 @@
         listEl.innerHTML = '<p>Gagal memuat changelog.</p>';
         return;
       }
-      allLogs = (Array.isArray(res.data) ? res.data : []).slice().sort(compareChangelog);
+            allLogs = (Array.isArray(res.data) ? res.data : []).slice().sort(compareChangelog);
+      if (allLogs.length > 0 && allLogs[0].Versi) {
+        applyVersionLabel(allLogs[0].Versi);
+      }
       if (resetPage) currentPage = 1;
       renderLogs();
+
     }
 
 
@@ -507,12 +546,15 @@
     openFeedbackModal
   };
 
-    document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('DOMContentLoaded', () => {
+    if (checkAppVersionRefresh()) return;
     const user = window.SabilajarAuth ? window.SabilajarAuth.getUser() : null;
     enhanceNavIcons();
     injectSidebarVersion(user);
     injectMobileDrawer();
     refreshIcons();
+    syncLatestVersion();
   });
+
 
 })();
