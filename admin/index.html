@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin — SABILAJAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/admin/dashboard.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminDashboard" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link active">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Beranda Admin</h1>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-accent" @click="syncCbt" :disabled="syncing">
+            <span x-show="!syncing">Sinkron Nilai CBT</span>
+            <span x-show="syncing">Menyinkronkan...</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="hero-card">
+          <div x-show="user">Halo, <strong x-text="user ? user.nama : 'Admin'"></strong></div>
+          <div class="tabular-nums kpi-value" x-text="formatRupiah(stats.profitBulanIni)"></div>
+          <div>
+            Profit Bersih Bulan <span x-text="stats.bulan || '-'"></span>
+            · Pemasukan <strong class="tabular-nums" x-text="formatRupiah(stats.pemasukanBulanIni)"></strong>
+            · Pengeluaran <strong class="tabular-nums" x-text="formatRupiah(stats.pengeluaranBulanIni)"></strong>
+          </div>
+        </section>
+
+        <section class="grid-kpi" style="margin-top: 16px;">
+          <div class="card">
+            <div class="kpi-label">Siswa Aktif</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.siswaAktif"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-label">Tentor Aktif</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.tentorAktif"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-label">Jurnal Pending Validasi</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.sesiPending"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-label">SPP Belum Lunas</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="formatRupiah(stats.sppBelumLunas)"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+        </section>
+
+        <section class="grid-2" style="margin-top: 16px;">
+          <div class="card">
+            <h2 class="topbar-title">Status Integrasi CBT</h2>
+            <p>
+              Sinkronisasi terakhir:
+              <strong x-text="stats.lastCbtSync ? formatTanggal(stats.lastCbtSync) : 'Belum pernah disinkronkan'"></strong>
+            </p>
+            <div class="topbar-actions">
+              <a href="/admin/rapor-tka" class="btn btn-primary">Buka Rapor TKA</a>
+              <button type="button" class="btn btn-outline" @click="syncCbt" :disabled="syncing">Sinkron Ulang</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="topbar-title">Tindak Lanjut Cepat</h2>
+            <p x-show="stats.siswaAktif === 0 && !loading">
+              Data masih kosong. Mulai dari menambahkan Tentor, Kelas, lalu Siswa.
+            </p>
+            <div class="topbar-actions">
+              <a href="/admin/tentor" class="btn btn-outline">Kelola Tentor</a>
+              <a href="/admin/kelas" class="btn btn-outline">Kelola Kelas</a>
+              <a href="/admin/siswa" class="btn btn-navy">Tambah Siswa</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item active">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
