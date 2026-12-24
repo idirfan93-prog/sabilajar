@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda Tentor — SABILAJAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/tentor/dashboard.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="tentorDashboard" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Tentor</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/tentor" class="nav-link active">Beranda</a>
+        <a href="/tentor/absensi" class="nav-link">Absensi & Jurnal</a>
+        <a href="/tentor/lms" class="nav-link">Materi & Kuis</a>
+        <a href="/tentor/rapor" class="nav-link">Rapor Siswa</a>
+        <a href="/tentor/honor" class="nav-link">Rekap Honor</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Beranda Tentor</h1>
+        <div class="topbar-actions">
+          <a href="/tentor/absensi" class="btn btn-primary">Isi Absensi</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="hero-card">
+          <div>Halo, <strong x-text="user ? user.nama : 'Tentor'"></strong></div>
+          <div class="kpi-value tabular-nums" x-text="stats.sesiValidBulanIni + ' Sesi Valid'"></div>
+          <div>
+            Bulan <span x-text="stats.bulan || '-'"></span>
+            · <strong x-text="stats.sesiPending"></strong> jurnal menunggu validasi admin
+          </div>
+        </section>
+
+        <section class="grid-kpi" style="margin-top: 16px;">
+          <div class="card">
+            <div class="kpi-label">Kelas Diampu</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.kelas.length"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Sesi Valid Bulan Ini</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.sesiValidBulanIni"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Jurnal Pending</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.sesiPending"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Aksi Cepat</div>
+            <div style="margin-top: 6px;">
+              <a href="/tentor/lms" class="btn btn-outline btn-block">Kelola LMS</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top: 16px;">
+          <h2 class="topbar-title">Kelas yang Saya Ampu</h2>
+          <div x-show="loading" class="skeleton" style="margin-top: 12px;"></div>
+
+          <div class="empty-state" x-show="!loading && stats.kelas.length === 0" style="margin-top: 12px;">
+            <div class="empty-state-title">Belum Ada Kelas Ditugaskan</div>
+            <p>Hubungi Admin untuk menetapkan kelas yang Anda ampu.</p>
+          </div>
+
+          <div class="grid-2" x-show="!loading && stats.kelas.length > 0" style="margin-top: 12px;">
+            <template x-for="k in stats.kelas" :key="k.ID_Kelas">
+              <div class="card">
+                <strong x-text="k.Nama_Kelas"></strong>
+                <div x-text="(k.Hari || '-') + ' · ' + (k.Jam_Mulai || '-') + ' - ' + (k.Jam_Selesai || '-')"></div>
+                <small x-text="'Ruangan: ' + (k.Ruangan || '-')"></small>
+                <div class="topbar-actions" style="margin-top: 12px;">
+                  <a :href="'/tentor/absensi?kelas=' + encodeURIComponent(k.ID_Kelas)" class="btn btn-primary">Mulai Sesi</a>
+                  <a href="/tentor/lms" class="btn btn-outline">Materi</a>
+                </div>
+              </div>
+            </template>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/tentor" class="bottom-nav-item active">Beranda</a>
+      <a href="/tentor/absensi" class="bottom-nav-item">Absensi</a>
+      <a href="/tentor/lms" class="bottom-nav-item">LMS</a>
+      <a href="/tentor/rapor" class="bottom-nav-item">Rapor</a>
+      <a href="/tentor/honor" class="bottom-nav-item">Honor</a>
+    </nav>
+  </div>
+</body>
+</html>
