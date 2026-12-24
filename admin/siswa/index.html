@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Siswa — SABILAJAR Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/admin/siswa.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminSiswa" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link active">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Data Siswa</h1>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" @click="openCreate">Tambah Siswa</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="card" x-show="showForm" style="margin-bottom: 16px;">
+          <h2 class="topbar-title" x-text="form.ID_Siswa ? 'Edit Data Siswa' : 'Tambah Siswa Baru'"></h2>
+          <form @submit.prevent="submitForm" style="margin-top: 16px;">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="nisn">NISN (Kunci Sinkron CBT)</label>
+                <input id="nisn" type="text" class="form-input" x-model="form.NISN" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="nama">Nama Lengkap</label>
+                <input id="nama" type="text" class="form-input" x-model="form.Nama_Lengkap" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="jenjang">Jenjang / Kelas Sekolah</label>
+                <input id="jenjang" type="text" class="form-input" placeholder="Misal: 6 SD" x-model="form.Jenjang_Kelas">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sekolah">Asal Sekolah</label>
+                <input id="sekolah" type="text" class="form-input" x-model="form.Asal_Sekolah">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kelas">Kelas Bimbel</label>
+                <select id="kelas" class="form-select" x-model="form.ID_Kelas">
+                  <option value="">-- Pilih Kelas --</option>
+                  <template x-for="k in kelasList" :key="k.ID_Kelas">
+                    <option :value="k.ID_Kelas" x-text="k.Nama_Kelas"></option>
+                  </template>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="paket">Paket Belajar</label>
+                <select id="paket" class="form-select" x-model="form.Paket_Belajar">
+                  <option value="Reguler">Reguler</option>
+                  <option value="Privat">Privat</option>
+                  <option value="Intensif TKA">Intensif TKA</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ortu">Nama Orang Tua</label>
+                <input id="ortu" type="text" class="form-input" x-model="form.Nama_Ortu">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wa">No. WA Orang Tua</label>
+                <input id="wa" type="text" class="form-input" x-model="form.No_WA_Ortu">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="status">Status</label>
+                <select id="status" class="form-select" x-model="form.Status">
+                  <option value="aktif">Aktif</option>
+                  <option value="cuti">Cuti</option>
+                  <option value="alumni">Alumni</option>
+                </select>
+              </div>
+              <div class="form-group" x-show="!form.ID_Siswa">
+                <label class="form-label" for="pass">Password Awal (kosongkan = sama dengan NISN)</label>
+                <input id="pass" type="text" class="form-input" x-model="form.Password_Awal">
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button type="submit" class="btn btn-primary" :disabled="saving">
+                <span x-show="!saving">Simpan Siswa</span>
+                <span x-show="saving">Menyimpan...</span>
+              </button>
+              <button type="button" class="btn btn-outline" @click="closeForm">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="grid-2" style="margin-bottom: 16px;">
+            <input type="text" class="form-input" placeholder="Cari nama atau NISN..." x-model="searchQuery">
+            <select class="form-select" x-model="filterKelas">
+              <option value="">Semua Kelas</option>
+              <template x-for="k in kelasList" :key="k.ID_Kelas">
+                <option :value="k.ID_Kelas" x-text="k.Nama_Kelas"></option>
+              </template>
+            </select>
+          </div>
+
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && filteredItems.length === 0">
+            <div class="empty-state-title">Belum Ada Data Siswa</div>
+            <p>Tambahkan siswa pertama untuk mulai mengelola kelas, SPP, dan rapor TKA.</p>
+            <button type="button" class="btn btn-primary" @click="openCreate">Tambah Siswa</button>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && filteredItems.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>NISN</th>
+                  <th>Nama Lengkap</th>
+                  <th>Kelas</th>
+                  <th>Paket</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="s in filteredItems" :key="s.ID_Siswa">
+                  <tr>
+                    <td class="tabular-nums" x-text="s.NISN"></td>
+                    <td>
+                      <strong x-text="s.Nama_Lengkap"></strong>
+                      <div x-text="s.Asal_Sekolah || '-'"></div>
+                    </td>
+                    <td x-text="getNamaKelas(s.ID_Kelas)"></td>
+                    <td x-text="s.Paket_Belajar || '-'"></td>
+                    <td>
+                      <span
+                        class="badge"
+                        :class="s.Status === 'aktif' ? 'badge-success' : (s.Status === 'cuti' ? 'badge-warning' : 'badge-sky')"
+                        x-text="s.Status"
+                      ></span>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-outline" @click="openEdit(s)">Edit</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item active">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
