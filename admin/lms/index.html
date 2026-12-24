@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LMS & Kuis — SABILAJAR Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/admin/lms.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminLms" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link active">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">LMS & Kuis</h1>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" @click="openCreateMateri">Tambah Materi</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="card" x-show="showMateriForm" style="margin-bottom: 16px;">
+          <h2 class="topbar-title" x-text="materiForm.ID_Materi ? 'Edit Materi LMS' : 'Tambah Materi LMS'"></h2>
+          <form @submit.prevent="submitMateri" style="margin-top: 16px;">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="mKelas">Kelas</label>
+                <select id="mKelas" class="form-select" x-model="materiForm.ID_Kelas" required>
+                  <option value="">-- Pilih Kelas --</option>
+                  <template x-for="k in kelasList" :key="k.ID_Kelas">
+                    <option :value="k.ID_Kelas" x-text="k.Nama_Kelas"></option>
+                  </template>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mMapel">Mapel</label>
+                <select id="mMapel" class="form-select" x-model="materiForm.Mapel">
+                  <option value="Matematika">Matematika</option>
+                  <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                  <option value="IPAS">IPAS</option>
+                  <option value="Bahasa Inggris">Bahasa Inggris</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mBab">Bab / Topik</label>
+                <input id="mBab" type="text" class="form-input" placeholder="Misal: Pecahan" x-model="materiForm.Bab_Topik">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mJudul">Judul Materi</label>
+                <input id="mJudul" type="text" class="form-input" x-model="materiForm.Judul_Materi" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mTipe">Tipe Konten</label>
+                <select id="mTipe" class="form-select" x-model="materiForm.Tipe_Konten">
+                  <option value="video">Video YouTube</option>
+                  <option value="pdf">PDF Drive</option>
+                  <option value="catatan">Catatan</option>
+                  <option value="link_cbt">Link Tryout CBT</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mUrl">URL Konten</label>
+                <input id="mUrl" type="url" class="form-input" placeholder="https://..." x-model="materiForm.URL_Konten">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mUrut">Urutan</label>
+                <input id="mUrut" type="number" min="1" class="form-input" x-model="materiForm.Urutan">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mStatus">Status</label>
+                <select id="mStatus" class="form-select" x-model="materiForm.Status">
+                  <option value="terbit">Terbit</option>
+                  <option value="draft">Draft</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mRingkas">Ringkasan</label>
+              <textarea id="mRingkas" rows="3" class="form-textarea" x-model="materiForm.Ringkasan"></textarea>
+            </div>
+            <div class="topbar-actions">
+              <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Materi</button>
+              <button type="button" class="btn btn-outline" @click="showMateriForm = false">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" x-show="showKuisForm" style="margin-bottom: 16px;">
+          <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 12px;">
+            <h2 class="topbar-title" x-text="'Kelola Kuis: ' + (selectedMateri ? selectedMateri.Judul_Materi : '')"></h2>
+            <button type="button" class="btn btn-outline" @click="addSoal">Tambah Soal</button>
+          </div>
+          <form @submit.prevent="submitKuis">
+            <template x-for="(q, idx) in kuisItems" :key="idx">
+              <div class="card" style="margin-bottom: 12px;">
+                <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
+                  <strong x-text="'Soal ' + (idx + 1)"></strong>
+                  <button type="button" class="btn btn-danger" x-show="kuisItems.length > 1" @click="removeSoal(idx)">Hapus</button>
+                </div>
+                <div class="form-group">
+                  <textarea rows="2" class="form-textarea" placeholder="Tulis pertanyaan..." x-model="q.Pertanyaan" required></textarea>
+                </div>
+                <div class="grid-2">
+                  <input type="text" class="form-input" placeholder="Opsi A" x-model="q.Opsi_A" required>
+                  <input type="text" class="form-input" placeholder="Opsi B" x-model="q.Opsi_B" required>
+                  <input type="text" class="form-input" placeholder="Opsi C" x-model="q.Opsi_C" required>
+                  <input type="text" class="form-input" placeholder="Opsi D" x-model="q.Opsi_D" required>
+                </div>
+                <div class="grid-2" style="margin-top: 8px;">
+                  <select class="form-select" x-model="q.Kunci">
+                    <option value="A">Kunci: A</option>
+                    <option value="B">Kunci: B</option>
+                    <option value="C">Kunci: C</option>
+                    <option value="D">Kunci: D</option>
+                  </select>
+                  <input type="text" class="form-input" placeholder="Pembahasan singkat..." x-model="q.Pembahasan">
+                </div>
+              </div>
+            </template>
+            <div class="topbar-actions">
+              <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Semua Soal</button>
+              <button type="button" class="btn btn-outline" @click="showKuisForm = false">Tutup</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="form-group" style="max-width: 260px;">
+            <select class="form-select" x-model="filterKelas">
+              <option value="">Semua Kelas</option>
+              <template x-for="k in kelasList" :key="k.ID_Kelas">
+                <option :value="k.ID_Kelas" x-text="k.Nama_Kelas"></option>
+              </template>
+            </select>
+          </div>
+
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && filteredMateri.length === 0">
+            <div class="empty-state-title">Belum Ada Materi LMS</div>
+            <p>Tambahkan materi belajar dan lengkapi dengan latihan 5 soal pilihan ganda.</p>
+            <button type="button" class="btn btn-primary" @click="openCreateMateri">Tambah Materi</button>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && filteredMateri.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Urutan</th>
+                  <th>Judul & Bab</th>
+                  <th>Kelas</th>
+                  <th>Mapel</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="m in filteredMateri" :key="m.ID_Materi">
+                  <tr>
+                    <td class="tabular-nums" x-text="m.Urutan"></td>
+                    <td>
+                      <strong x-text="m.Judul_Materi"></strong>
+                      <div x-text="m.Bab_Topik || '-'"></div>
+                    </td>
+                    <td x-text="getNamaKelas(m.ID_Kelas)"></td>
+                    <td x-text="m.Mapel"></td>
+                    <td>
+                      <span class="badge" :class="m.Status === 'terbit' ? 'badge-success' : 'badge-warning'" x-text="m.Status"></span>
+                    </td>
+                    <td class="topbar-actions">
+                      <button type="button" class="btn btn-outline" @click="openEditMateri(m)">Edit</button>
+                      <button type="button" class="btn btn-accent" @click="openKuis(m)">Kuis</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
