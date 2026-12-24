@@ -546,7 +546,22 @@
     openFeedbackModal
   };
 
-      document.addEventListener('DOMContentLoaded', () => {
+      function checkAppVersionRefresh() {
+    const currentVersion = getVersionLabel();
+    const key = 'sabilajar_last_version';
+    const lastVersion = localStorage.getItem(key);
+    if (lastVersion && lastVersion !== currentVersion) {
+      localStorage.setItem(key, currentVersion);
+      window.location.reload();
+      return true;
+    }
+    if (!lastVersion) {
+      localStorage.setItem(key, currentVersion);
+    }
+    return false;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
     if (checkAppVersionRefresh()) return;
     const user = window.SabilajarAuth ? window.SabilajarAuth.getUser() : null;
     enhanceNavIcons();
