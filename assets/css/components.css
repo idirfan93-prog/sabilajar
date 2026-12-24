@@ -244,3 +244,45 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+button,
+.btn,
+.icon-info-btn,
+.mobile-menu-btn,
+.nav-link,
+.bottom-nav-item {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:active:not(:disabled),
+button:active:not(:disabled) {
+  transform: scale(0.96);
+  filter: brightness(0.94);
+}
+
+.icon-info-btn:active:not(:disabled),
+.mobile-menu-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  background: var(--brand-sky-soft);
+}
+
+.nav-link:active,
+.bottom-nav-item:active {
+  transform: scale(0.96);
+  background: var(--brand-sky-soft);
+}
+
+.btn:disabled,
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.btn:focus-visible,
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 166, 227, 0.3);
+}
