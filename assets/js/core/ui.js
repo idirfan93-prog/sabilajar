@@ -110,27 +110,17 @@
     });
   }
 
-  function openChangelogModal() {
+    function openChangelogModal() {
     const existing = document.getElementById('sabilajar-changelog-modal');
     if (existing) existing.remove();
-
-    const logs = (window.SABILAJAR_CONFIG && Array.isArray(window.SABILAJAR_CONFIG.CHANGELOG))
-      ? window.SABILAJAR_CONFIG.CHANGELOG
-      : [];
 
     const backdrop = document.createElement('div');
     backdrop.id = 'sabilajar-changelog-modal';
     backdrop.className = 'sabilajar-modal-backdrop';
 
-    const listHtml = logs.map((entry) => {
-      const items = (entry.items || []).map((t) => '<li>' + escapeHtml(t) + '</li>').join('');
-      return (
-        '<div class="changelog-entry">' +
-        '<div><strong>' + escapeHtml(entry.version) + '</strong> · <small>' + escapeHtml(entry.date) + '</small></div>' +
-        '<ul>' + items + '</ul>' +
-        '</div>'
-      );
-    }).join('');
+    const today = window.SabilajarUtils && window.SabilajarUtils.todayLocal
+      ? window.SabilajarUtils.todayLocal()
+      : new Date().toISOString().slice(0, 10);
 
     backdrop.innerHTML =
       '<div class="sabilajar-modal-card" role="dialog" aria-modal="true">' +
@@ -138,18 +128,131 @@
       '<h2 class="sabilajar-modal-title"><i data-lucide="history"></i><span>Changelog Aplikasi</span></h2>' +
       '<button type="button" class="icon-info-btn" data-close-modal aria-label="Tutup"><i data-lucide="x"></i></button>' +
       '</div>' +
-      (listHtml || '<p>Belum ada catatan perubahan.</p>') +
+      '<div class="alert alert-error" id="cl-error" style="display:none;"></div>' +
+      '<div class="alert alert-success" id="cl-success" style="display:none;"></div>' +
+      '<form id="cl-form" style="margin-bottom:14px;">' +
+      '<div class="grid-2">' +
+      '<div class="form-group">' +
+      '<label class="form-label" for="cl-versi">Versi</label>' +
+      '<input id="cl-versi" type="text" class="form-input" value="' + escapeHtml(getVersionLabel()) + '" placeholder="V.1.1.0" required>' +
+      '</div>' +
+      '<div class="form-group">' +
+      '<label class="form-label" for="cl-tanggal">Tanggal</label>' +
+      '<input id="cl-tanggal" type="date" class="form-input" value="' + escapeHtml(today) + '" required>' +
+      '</div>' +
+      '</div>' +
+      '<div class="form-group">' +
+      '<label class="form-label" for="cl-items">Poin Perubahan (1 baris = 1 poin)</label>' +
+      '<textarea id="cl-items" rows="3" class="form-textarea" placeholder="Tulis pembaruan yang dilakukan..." required></textarea>' +
+      '</div>' +
+      '<button type="submit" class="btn btn-primary btn-block" id="cl-submit">Simpan Changelog</button>' +
+      '</form>' +
+      '<div id="cl-list"><div class="skeleton"></div></div>' +
       '</div>';
 
-    backdrop.addEventListener('click', (e) => {
+    const listEl = backdrop.querySelector('#cl-list');
+    const errEl = backdrop.querySelector('#cl-error');
+    const okEl = backdrop.querySelector('#cl-success');
+    const form = backdrop.querySelector('#cl-form');
+    const submitBtn = backdrop.querySelector('#cl-submit');
+
+    function renderLogs(logs) {
+      if (!logs || logs.length === 0) {
+        listEl.innerHTML = '<div class="empty-state"><p>Belum ada catatan changelog tersimpan.</p></div>';
+        return;
+      }
+      listEl.innerHTML = logs.map((entry) => {
+        const items = (Array.isArray(entry.Items) ? entry.Items : [])
+          .map((t) => '<li>' + escapeHtml(t) + '</li>')
+          .join('');
+        const tgl = window.SabilajarUtils && window.SabilajarUtils.formatTanggal
+          ? window.SabilajarUtils.formatTanggal(entry.Tanggal)
+          : entry.Tanggal;
+        return (
+          '<div class="changelog-entry">' +
+          '<div class="topbar-actions" style="justify-content:space-between;">' +
+          '<div><strong>' + escapeHtml(entry.Versi) + '</strong> · <small>' + escapeHtml(tgl) + '</small></div>' +
+          '<button type="button" class="btn btn-danger" data-delete-log="' + escapeHtml(entry.ID_Log) + '" style="padding:4px 8px;font-size:12px;">Hapus</button>' +
+          '</div>' +
+          '<ul>' + items + '</ul>' +
+          '</div>'
+        );
+      }).join('');
+      refreshIcons();
+    }
+
+    async function loadLogs() {
+      const res = await window.SabilajarApi.call('changelog.list', {});
+      if (!res.success) {
+        listEl.innerHTML = '<p>Gagal memuat changelog.</p>';
+        return;
+      }
+      renderLogs(res.data || []);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+
+      const versi = backdrop.querySelector('#cl-versi').value.trim();
+      const tanggal = backdrop.querySelector('#cl-tanggal').value;
+      const rawItems = backdrop.querySelector('#cl-items').value;
+      const items = rawItems.split('\n').map((s) => s.trim()).filter(Boolean);
+
+      if (!versi || items.length === 0) {
+        errEl.textContent = 'Versi dan minimal 1 poin perubahan wajib diisi.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan...';
+      const res = await window.SabilajarApi.call('changelog.save', {
+        Versi: versi,
+        Tanggal: tanggal,
+        Items: items
+      });
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Simpan Changelog';
+
+      if (!res.success) {
+        errEl.textContent = res.message || 'Gagal menyimpan changelog.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      backdrop.querySelector('#cl-items').value = '';
+      okEl.textContent = res.message || 'Changelog berhasil disimpan.';
+      okEl.style.display = 'block';
+      loadLogs();
+    });
+
+    backdrop.addEventListener('click', async (e) => {
       if (e.target === backdrop || e.target.closest('[data-close-modal]')) {
         backdrop.remove();
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-log]');
+      if (delBtn) {
+        const idLog = delBtn.getAttribute('data-delete-log');
+        delBtn.disabled = true;
+        const res = await window.SabilajarApi.call('changelog.delete', { ID_Log: idLog });
+        if (res.success) {
+          loadLogs();
+        } else {
+          delBtn.disabled = false;
+          errEl.textContent = res.message || 'Gagal menghapus changelog.';
+          errEl.style.display = 'block';
+        }
       }
     });
 
     document.body.appendChild(backdrop);
     refreshIcons();
+    loadLogs();
   }
+
 
   function openFeedbackModal() {
     const existing = document.getElementById('sabilajar-feedback-modal');

@@ -49,10 +49,11 @@
     </aside>
 
     <div class="main-area">
-      <header class="topbar">
-        <h1 class="topbar-title">Kotak Masuk Masukan &amp; Kendala</h1>
+            <header class="topbar">
+        <h1 class="topbar-title">Kotak Masuk</h1>
         <div class="topbar-actions">
-          <select class="form-select" x-model="filterStatus" @change="loadItems">
+          <select class="form-select" aria-label="Filter status masukan" x-model="filterStatus" @change="loadItems">
+
             <option value="baru">Baru</option>
             <option value="diproses">Diproses</option>
             <option value="selesai">Selesai</option>
