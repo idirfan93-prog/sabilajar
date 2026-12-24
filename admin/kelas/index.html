@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas & Jadwal — SABILAJAR Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/admin/kelas.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminKelas" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link active">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Kelas & Jadwal</h1>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" @click="openCreate">Tambah Kelas</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="card" x-show="showForm" style="margin-bottom: 16px;">
+          <h2 class="topbar-title" x-text="form.ID_Kelas ? 'Edit Kelas' : 'Tambah Kelas Baru'"></h2>
+          <form @submit.prevent="submitForm" style="margin-top: 16px;">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="kNama">Nama Kelas</label>
+                <input id="kNama" type="text" class="form-input" placeholder="Misal: Reguler Kelas 6A" x-model="form.Nama_Kelas" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kTentor">Tentor Pengampu</label>
+                <select id="kTentor" class="form-select" x-model="form.ID_Tentor">
+                  <option value="">-- Pilih Tentor --</option>
+                  <template x-for="t in tentorList" :key="t.ID_Tentor">
+                    <option :value="t.ID_Tentor" x-text="t.Nama_Lengkap"></option>
+                  </template>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kHari">Hari Belajar</label>
+                <input id="kHari" type="text" class="form-input" placeholder="Misal: Senin & Kamis" x-model="form.Hari">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kRuang">Ruangan</label>
+                <input id="kRuang" type="text" class="form-input" placeholder="Misal: Ruang A" x-model="form.Ruangan">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kMulai">Jam Mulai</label>
+                <input id="kMulai" type="time" class="form-input" x-model="form.Jam_Mulai">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kSelesai">Jam Selesai</label>
+                <input id="kSelesai" type="time" class="form-input" x-model="form.Jam_Selesai">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kTarif">Tarif SPP Bulanan (Rp)</label>
+                <input id="kTarif" type="number" min="0" class="form-input" x-model="form.Tarif_Bulanan">
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button type="submit" class="btn btn-primary" :disabled="saving">
+                <span x-show="!saving">Simpan Kelas</span>
+                <span x-show="saving">Menyimpan...</span>
+              </button>
+              <button type="button" class="btn btn-outline" @click="closeForm">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && kelasList.length === 0">
+            <div class="empty-state-title">Belum Ada Data Kelas</div>
+            <p>Buat kelas pertama untuk mengatur jadwal belajar, tentor pengampu, dan tarif SPP.</p>
+            <button type="button" class="btn btn-primary" @click="openCreate">Tambah Kelas</button>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && kelasList.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nama Kelas</th>
+                  <th>Tentor</th>
+                  <th>Jadwal</th>
+                  <th>Ruangan</th>
+                  <th>Tarif Bulanan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="k in kelasList" :key="k.ID_Kelas">
+                  <tr>
+                    <td>
+                      <strong x-text="k.Nama_Kelas"></strong>
+                      <div x-text="k.ID_Kelas"></div>
+                    </td>
+                    <td x-text="getNamaTentor(k.ID_Tentor)"></td>
+                    <td>
+                      <div x-text="k.Hari || '-'"></div>
+                      <small x-text="(k.Jam_Mulai || '-') + ' - ' + (k.Jam_Selesai || '-')"></small>
+                    </td>
+                    <td x-text="k.Ruangan || '-'"></td>
+                    <td class="tabular-nums" x-text="formatRupiah(k.Tarif_Bulanan)"></td>
+                    <td>
+                      <button type="button" class="btn btn-outline" @click="openEdit(k)">Edit</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
