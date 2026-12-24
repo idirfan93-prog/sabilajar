@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda Siswa — SABILAJAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/siswa/dashboard.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="siswaDashboard" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Portal Siswa</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/siswa" class="nav-link active">Beranda</a>
+        <a href="/siswa/belajar" class="nav-link">Belajar & Kuis</a>
+        <a href="/siswa/rapor" class="nav-link">Rapor Saya</a>
+        <a href="/siswa/profil" class="nav-link">Jadwal & Profil</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Beranda Siswa</h1>
+        <div class="topbar-actions">
+          <a href="/siswa/belajar" class="btn btn-primary">Mulai Belajar</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="hero-card">
+          <div>Halo, <strong x-text="user ? user.nama : 'Siswa'"></strong></div>
+          <div class="kpi-value tabular-nums" x-text="persenProgres + '% Selesai'"></div>
+          <div>
+            <span x-text="stats.materiSelesai"></span> dari <span x-text="stats.totalMateri"></span> materi sudah diselesaikan
+          </div>
+          <div class="topbar-actions" style="margin-top: 14px;">
+            <a href="/siswa/belajar" class="btn btn-accent">Lanjutkan Belajar</a>
+            <a href="/siswa/rapor" class="btn btn-outline">Lihat Rapor TKA</a>
+          </div>
+        </section>
+
+        <section class="grid-kpi" style="margin-top: 16px;">
+          <div class="card">
+            <div class="kpi-label">Materi Selesai</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.materiSelesai + '/' + stats.totalMateri"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Jumlah Tryout TKA</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.totalTryout"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Skor Tryout Terakhir</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="stats.skorTerakhir !== null ? stats.skorTerakhir : '-'"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Jadwal Les</div>
+            <div style="margin-top: 6px;">
+              <a href="/siswa/profil" class="btn btn-outline btn-block">Cek Jadwal</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/siswa" class="bottom-nav-item active">Beranda</a>
+      <a href="/siswa/belajar" class="bottom-nav-item">Belajar</a>
+      <a href="/siswa/rapor" class="bottom-nav-item">Rapor</a>
+      <a href="/siswa/profil" class="bottom-nav-item">Profil</a>
+    </nav>
+  </div>
+</body>
+</html>
