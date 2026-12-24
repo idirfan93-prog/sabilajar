@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belajar & Kuis — SABILAJAR Siswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/siswa/belajar.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="siswaBelajar" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Portal Siswa</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/siswa" class="nav-link">Beranda</a>
+        <a href="/siswa/belajar" class="nav-link active">Belajar & Kuis</a>
+        <a href="/siswa/rapor" class="nav-link">Rapor Saya</a>
+        <a href="/siswa/profil" class="nav-link">Jadwal & Profil</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Belajar & Kuis</h1>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <div class="form-group" style="max-width: 260px;" x-show="mapelOptions.length > 0">
+          <select class="form-select" x-model="filterMapel">
+            <option value="">Semua Mata Pelajaran</option>
+            <template x-for="mp in mapelOptions" :key="mp">
+              <option :value="mp" x-text="mp"></option>
+            </template>
+          </select>
+        </div>
+
+        <div x-show="loading" class="skeleton"></div>
+
+        <div class="empty-state" x-show="!loading && filteredMateri.length === 0">
+          <div class="empty-state-title">Belum Ada Materi Tersedia</div>
+          <p>Materi belajar dan latihan soal dari tentor akan tampil di sini.</p>
+        </div>
+
+        <div class="grid-2" x-show="!loading && filteredMateri.length > 0">
+          <template x-for="m in filteredMateri" :key="m.ID_Materi">
+            <article class="card">
+              <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
+                <span class="badge badge-sky" x-text="m.Mapel"></span>
+                <span class="badge" :class="m.Status_Materi === 'selesai' ? 'badge-success' : 'badge-warning'" x-text="m.Status_Materi === 'selesai' ? 'Selesai' : 'Belum'"></span>
+              </div>
+              <h2 class="topbar-title" x-text="m.Judul_Materi"></h2>
+              <small x-text="(m.Bab_Topik || 'Umum') + ' · ' + getTipeLabel(m.Tipe_Konten)"></small>
+              <p x-text="m.Ringkasan || 'Buka materi lalu kerjakan latihan 5 soal untuk mengecek pemahamanmu.'"></p>
+              <div x-show="m.Skor_Kuis !== null" style="margin-bottom: 10px;">
+                <span class="badge badge-magenta tabular-nums" x-text="'Skor Kuis Terakhir: ' + m.Skor_Kuis"></span>
+              </div>
+              <div class="topbar-actions">
+                <a
+                  class="btn btn-outline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  x-show="m.URL_Konten"
+                  :href="m.URL_Konten"
+                >
+                  Buka Materi
+                </a>
+                <a :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)" class="btn btn-primary">
+                  Latihan 5 Soal
+                </a>
+              </div>
+            </article>
+          </template>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/siswa" class="bottom-nav-item">Beranda</a>
+      <a href="/siswa/belajar" class="bottom-nav-item active">Belajar</a>
+      <a href="/siswa/rapor" class="bottom-nav-item">Rapor</a>
+      <a href="/siswa/profil" class="bottom-nav-item">Profil</a>
+    </nav>
+  </div>
+</body>
+</html>
