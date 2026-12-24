@@ -32,6 +32,14 @@
     return 'V.' + v;
   }
 
+  function getNextPatchVersion(versionStr) {
+    const parts = parseVersionParts(versionStr);
+    const major = parts[0] || 0;
+    const minor = parts[1] || 0;
+    const patch = (parts[2] || 0) + 1;
+    return 'V.' + major + '.' + minor + '.' + patch;
+  }
+
   function applyVersionLabel(versi) {
     const clean = String(versi || '').trim();
     if (!clean) return;
@@ -41,7 +49,7 @@
     });
     const clInput = document.getElementById('cl-versi');
     if (clInput && !clInput.dataset.edited) {
-      clInput.value = clean;
+      clInput.value = getNextPatchVersion(clean);
     }
   }
 
@@ -223,7 +231,7 @@
       '<div class="grid-2">' +
       '<div class="form-group">' +
       '<label class="form-label" for="cl-versi">Versi</label>' +
-      '<input id="cl-versi" type="text" class="form-input" value="' + escapeHtml(getVersionLabel()) + '" placeholder="V.1.1.0" required>' +
+      '<input id="cl-versi" type="text" class="form-input" value="' + escapeHtml(getNextPatchVersion(getVersionLabel())) + '" placeholder="V.1.2.6" required>' +
       '</div>' +
       '<div class="form-group">' +
       '<label class="form-label" for="cl-tanggal">Tanggal</label>' +
@@ -412,6 +420,9 @@
       }
 
             backdrop.querySelector('#cl-items').value = '';
+      if (clVersiInput) {
+        delete clVersiInput.dataset.edited;
+      }
       okEl.textContent = res.message || 'Changelog berhasil disimpan.';
       okEl.style.display = 'block';
       loadLogs(true);
