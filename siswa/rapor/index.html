@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapor Saya — SABILAJAR Siswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/siswa/rapor.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="siswaRapor" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Portal Siswa</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/siswa" class="nav-link">Beranda</a>
+        <a href="/siswa/belajar" class="nav-link">Belajar & Kuis</a>
+        <a href="/siswa/rapor" class="nav-link active">Rapor Saya</a>
+        <a href="/siswa/profil" class="nav-link">Jadwal & Profil</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Rapor Saya</h1>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="grid-kpi" style="margin-bottom: 16px;">
+          <div class="card">
+            <div class="kpi-label">Kehadiran Les</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="kehadiran.persen + '%'"></div>
+            <small x-show="!loading" x-text="kehadiran.hadir + ' dari ' + kehadiran.total + ' sesi'"></small>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Materi Selesai</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="lms.materiSelesai"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Rata-rata Kuis</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="lms.rataRataKuis"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Tryout TKA</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="tryoutTka.length"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+        </section>
+
+        <section class="card" x-show="!loading && tryoutTka.length === 0">
+          <div class="empty-state">
+            <div class="empty-state-title">Belum Ada Hasil Tryout TKA</div>
+            <p>Nilai dan analisis Tryout TKA akan tampil setelah disinkronkan oleh Admin.</p>
+          </div>
+        </section>
+
+        <section x-show="!loading && tryoutTka.length > 0">
+          <div class="topbar-actions" style="margin-bottom: 16px; flex-wrap: wrap;">
+            <template x-for="item in tryoutTka" :key="item.ID_Sync">
+              <button
+                type="button"
+                class="btn"
+                :class="selectedTryout && selectedTryout.ID_Sync === item.ID_Sync ? 'btn-navy' : 'btn-outline'"
+                @click="pilihTryout(item)"
+                x-text="item.Paket_Ujian + (item.Mapel ? ' · ' + item.Mapel : '')"
+              ></button>
+            </template>
+          </div>
+
+          <div x-show="selectedTryout">
+            <section class="hero-card" style="margin-bottom: 16px;">
+              <div x-text="selectedTryout ? (selectedTryout.Paket_Ujian + (selectedTryout.Mapel ? ' · ' + selectedTryout.Mapel : '')) : ''"></div>
+              <div class="kpi-value tabular-nums" x-text="selectedTryout ? ('Skor Akademik: ' + selectedTryout.Skor_Akademik) : ''"></div>
+              <div x-text="selectedTryout ? ('Benar: ' + selectedTryout.Benar + ' · Sebagian: ' + selectedTryout.Sebagian + ' · Salah: ' + selectedTryout.Salah) : ''"></div>
+              <div style="margin-top: 10px;" x-show="selectedTryout && selectedTryout.Link_Laporan_CBT">
+                <a
+                  class="btn btn-outline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :href="selectedTryout ? selectedTryout.Link_Laporan_CBT : '#'"
+                >
+                  Lihat Pembahasan Lengkap di CBT
+                </a>
+              </div>
+            </section>
+
+            <section class="grid-2" style="margin-bottom: 16px;">
+              <div class="card">
+                <h2 class="topbar-title">A. Capaian Kompetensi</h2>
+                <div x-show="!selectedTryout || !selectedTryout.Kompetensi || selectedTryout.Kompetensi.length === 0">
+                  <p>Rincian capaian per elemen belum tersedia.</p>
+                </div>
+                <template x-for="(el, idx) in (selectedTryout && selectedTryout.Kompetensi ? selectedTryout.Kompetensi : [])" :key="idx">
+                  <div style="margin-top: 12px;">
+                    <div class="topbar-actions" style="justify-content: space-between;">
+                      <strong x-text="el.elemen"></strong>
+                      <span class="badge tabular-nums" :class="getCapaianBadge(el.capaian)" x-text="el.capaian + '%'"></span>
+                    </div>
+                    <template x-for="(ind, iIdx) in (el.indikator || [])" :key="iIdx">
+                      <div class="topbar-actions" style="justify-content: space-between; margin-top: 4px;">
+                        <small x-text="ind.nama"></small>
+                        <small class="tabular-nums" x-text="ind.capaian + '%'"></small>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+
+              <div class="card">
+                <h2 class="topbar-title">B. Analisis & Evaluasi</h2>
+                <p x-text="selectedTryout && selectedTryout.Analisis && selectedTryout.Analisis.ringkasan ? selectedTryout.Analisis.ringkasan : 'Belum ada ringkasan analisis.'"></p>
+
+                <div class="alert alert-success" x-show="selectedTryout && selectedTryout.Analisis && selectedTryout.Analisis.kekuatan_utama && selectedTryout.Analisis.kekuatan_utama.length > 0">
+                  <strong>Kekuatan Utama:</strong>
+                  <ul>
+                    <template x-for="(k, kIdx) in (selectedTryout && selectedTryout.Analisis ? (selectedTryout.Analisis.kekuatan_utama || []) : [])" :key="kIdx">
+                      <li x-text="k"></li>
+                    </template>
+                  </ul>
+                </div>
+
+                <div class="alert" style="background: var(--status-warning-bg); color: var(--text-main);" x-show="selectedTryout && selectedTryout.Analisis && selectedTryout.Analisis.kelemahan_miskonsepsi && selectedTryout.Analisis.kelemahan_miskonsepsi.length > 0">
+                  <strong>Perlu Ditingkatkan:</strong>
+                  <ul>
+                    <template x-for="(w, wIdx) in (selectedTryout && selectedTryout.Analisis ? (selectedTryout.Analisis.kelemahan_miskonsepsi || []) : [])" :key="wIdx">
+                      <li x-text="w"></li>
+                    </template>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" style="border-left: 4px solid var(--brand-navy);">
+              <h2 class="topbar-title">Catatan Tentor</h2>
+              <p x-text="selectedTryout && selectedTryout.Catatan_Tentor ? selectedTryout.Catatan_Tentor : 'Belum ada catatan dari tentor untuk tryout ini.'"></p>
+              <small x-show="selectedTryout && selectedTryout.Waktu_Sync" x-text="'Diperbarui: ' + formatTanggal(selectedTryout.Waktu_Sync)"></small>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/siswa" class="bottom-nav-item">Beranda</a>
+      <a href="/siswa/belajar" class="bottom-nav-item">Belajar</a>
+      <a href="/siswa/rapor" class="bottom-nav-item active">Rapor</a>
+      <a href="/siswa/profil" class="bottom-nav-item">Profil</a>
+    </nav>
+  </div>
+</body>
+</html>
