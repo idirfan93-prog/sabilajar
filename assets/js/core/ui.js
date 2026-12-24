@@ -446,12 +446,22 @@
 
       if (delBtn) {
         const idLog = delBtn.getAttribute('data-delete-log');
+        const agreed = await confirmModal({
+          title: 'Hapus Changelog?',
+          message: 'Catatan perubahan ini akan dihapus permanen dari daftar riwayat aplikasi.',
+          confirmText: 'Ya, Hapus',
+          danger: true
+        });
+        if (!agreed) return;
+
         delBtn.disabled = true;
         const res = await window.SabilajarApi.call('changelog.delete', { ID_Log: idLog });
         if (res.success) {
+          toast('Changelog berhasil dihapus.', 'success');
           loadLogs();
         } else {
           delBtn.disabled = false;
+          toast(res.message || 'Gagal menghapus changelog.', 'error');
           errEl.textContent = res.message || 'Gagal menghapus changelog.';
           errEl.style.display = 'block';
         }
@@ -551,13 +561,159 @@
     refreshIcons();
   }
 
+  function toast(message, type, duration) {
+    let wrap = document.getElementById('sabilajar-toast-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'sabilajar-toast-wrap';
+      wrap.className = 'sabilajar-toast-wrap';
+      document.body.appendChild(wrap);
+    }
+
+    const kind = type || 'info';
+    const iconMap = {
+      success: 'check-circle-2',
+      error: 'alert-circle',
+      warning: 'alert-triangle',
+      info: 'info'
+    };
+
+    const el = document.createElement('div');
+    el.className = 'sabilajar-toast sabilajar-toast-' + kind;
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<i data-lucide="' + (iconMap[kind] || 'info') + '"></i><span>' + escapeHtml(message) + '</span>';
+    wrap.appendChild(el);
+    refreshIcons();
+
+    setTimeout(() => {
+      el.remove();
+    }, duration || 3200);
+  }
+
+  function confirmModal(options) {
+    const opts = options || {};
+    const title = opts.title || 'Konfirmasi Aksi';
+    const message = opts.message || 'Apakah Anda yakin ingin melanjutkan?';
+    const confirmText = opts.confirmText || 'Lanjutkan';
+    const cancelText = opts.cancelText || 'Batal';
+    const btnClass = opts.danger ? 'btn-danger' : 'btn-primary';
+
+    return new Promise((resolve) => {
+      const existing = document.getElementById('sabilajar-confirm-modal');
+      if (existing) existing.remove();
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'sabilajar-confirm-modal';
+      backdrop.className = 'sabilajar-modal-backdrop';
+      backdrop.innerHTML =
+        '<div class="sabilajar-modal-card" role="dialog" aria-modal="true" style="max-width:400px;">' +
+        '<div class="sabilajar-modal-header">' +
+        '<h2 class="sabilajar-modal-title"><i data-lucide="' + (opts.danger ? 'alert-triangle' : 'help-circle') + '"></i><span>' + escapeHtml(title) + '</span></h2>' +
+        '<button type="button" class="icon-info-btn" data-confirm-cancel aria-label="Tutup"><i data-lucide="x"></i></button>' +
+        '</div>' +
+        '<p style="margin:0;font-size:14px;color:var(--text-main);line-height:1.5;">' + escapeHtml(message) + '</p>' +
+        '<div class="sabilajar-confirm-actions">' +
+        '<button type="button" class="btn btn-outline" data-confirm-cancel>' + escapeHtml(cancelText) + '</button>' +
+        '<button type="button" class="btn ' + btnClass + '" data-confirm-ok>' + escapeHtml(confirmText) + '</button>' +
+        '</div>' +
+        '</div>';
+
+      function close(result) {
+        backdrop.remove();
+        resolve(result);
+      }
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop || e.target.closest('[data-confirm-cancel]')) {
+          close(false);
+        } else if (e.target.closest('[data-confirm-ok]')) {
+          close(true);
+        }
+      });
+
+      document.body.appendChild(backdrop);
+      refreshIcons();
+    });
+  }
+
+  function initOfflineBanner() {
+    let banner = document.getElementById('sabilajar-offline-banner');
+    let onlineTimer = null;
+
+    function showBanner(text, isOnline) {
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'sabilajar-offline-banner';
+        document.body.appendChild(banner);
+      }
+      banner.className = 'offline-banner' + (isOnline ? ' is-online' : '');
+      banner.innerHTML = '<i data-lucide="' + (isOnline ? 'wifi' : 'wifi-off') + '"></i><span>' + escapeHtml(text) + '</span>';
+      refreshIcons();
+    }
+
+    function hideBanner() {
+      if (banner) {
+        banner.remove();
+        banner = null;
+      }
+    }
+
+    window.addEventListener('offline', () => {
+      if (onlineTimer) clearTimeout(onlineTimer);
+      showBanner('Koneksi terputus. Perubahan belum dapat disimpan ke server.', false);
+    });
+
+    window.addEventListener('online', () => {
+      showBanner('Koneksi kembali terhubung.', true);
+      onlineTimer = setTimeout(hideBanner, 2500);
+    });
+
+    if (!navigator.onLine) {
+      showBanner('Koneksi terputus. Perubahan belum dapat disimpan ke server.', false);
+    }
+  }
+
+  function setNavBadge(href, count) {
+    const num = parseInt(count, 10) || 0;
+    document.querySelectorAll('.sidebar-nav a.nav-link[href="' + href + '"]').forEach((link) => {
+      let badge = link.querySelector('.nav-badge');
+      if (num <= 0) {
+        if (badge) badge.remove();
+        return;
+      }
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'nav-badge';
+        link.appendChild(badge);
+      }
+      badge.textContent = num > 99 ? '99+' : String(num);
+    });
+  }
+
+  async function syncAdminBadges(user) {
+    if (!user || user.role !== 'admin') return;
+    if (!window.SabilajarApi || !window.SabilajarAuth || !window.SabilajarAuth.getToken()) return;
+
+    try {
+      const fbRes = await window.SabilajarApi.call('feedback.list', { Status: 'Baru' });
+      if (fbRes && fbRes.success && Array.isArray(fbRes.data)) {
+        const baruCount = fbRes.data.filter((item) => String(item.Status || '').toLowerCase() === 'baru').length;
+        setNavBadge('/admin/masukan', baruCount);
+      }
+    } catch (err) {}
+  }
+
   window.SabilajarUI = {
     refreshIcons,
     openChangelogModal,
-    openFeedbackModal
+    openFeedbackModal,
+    toast,
+    confirmModal,
+    setNavBadge,
+    syncAdminBadges
   };
 
-      function checkAppVersionRefresh() {
+  function checkAppVersionRefresh() {
     const currentVersion = getVersionLabel();
     const key = 'sabilajar_last_version';
     const lastVersion = localStorage.getItem(key);
@@ -571,7 +727,7 @@
     }
     return false;
   }
-  
+
   function injectFavicon() {
     if (document.querySelector('link[rel*="icon"]')) return;
     const link = document.createElement('link');
@@ -588,8 +744,10 @@
     enhanceNavIcons();
     injectSidebarVersion(user);
     injectMobileDrawer();
+    initOfflineBanner();
     refreshIcons();
     syncLatestVersion();
+    syncAdminBadges(user);
   });
 
 
