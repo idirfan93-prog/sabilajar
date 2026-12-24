@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPP & Buku Besar — SABILAJAR Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/admin/keuangan.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminKeuangan" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link active">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">SPP & Buku Besar</h1>
+        <div class="topbar-actions">
+          <input type="month" class="form-input" x-model="bulanFilter" @change="loadAll">
+          <button type="button" class="btn btn-primary" x-show="activeTab === 'buku'" @click="openKasForm">Catat Kas</button>
+          <button type="button" class="btn btn-navy" x-show="activeTab === 'spp'" @click="generateSpp" :disabled="saving">Buat Tagihan</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <div class="topbar-actions" style="margin-bottom: 16px;">
+          <button type="button" class="btn" :class="activeTab === 'ringkasan' ? 'btn-navy' : 'btn-outline'" @click="activeTab = 'ringkasan'">Ringkasan & Profit</button>
+          <button type="button" class="btn" :class="activeTab === 'spp' ? 'btn-navy' : 'btn-outline'" @click="activeTab = 'spp'">Tagihan SPP</button>
+          <button type="button" class="btn" :class="activeTab === 'buku' ? 'btn-navy' : 'btn-outline'" @click="activeTab = 'buku'">Buku Besar</button>
+          <button type="button" class="btn" :class="activeTab === 'honor' ? 'btn-navy' : 'btn-outline'" @click="activeTab = 'honor'">Honor Tentor</button>
+        </div>
+
+        <section x-show="activeTab === 'ringkasan'">
+          <div class="grid-kpi">
+            <div class="card">
+              <div class="kpi-label">Pemasukan Bulan Ini</div>
+              <div class="kpi-value tabular-nums" x-show="!loading" x-text="formatRupiah(ringkasan.totalMasuk)"></div>
+              <div class="skeleton" x-show="loading"></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Pengeluaran Bulan Ini</div>
+              <div class="kpi-value tabular-nums" x-show="!loading" x-text="formatRupiah(ringkasan.totalKeluar)"></div>
+              <div class="skeleton" x-show="loading"></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Laba Bersih (Profit)</div>
+              <div class="kpi-value tabular-nums" x-show="!loading" x-text="formatRupiah(ringkasan.profit)"></div>
+              <div class="skeleton" x-show="loading"></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Saldo Kas Berjalan</div>
+              <div class="kpi-value tabular-nums" x-show="!loading" x-text="formatRupiah(ringkasan.saldoKas)"></div>
+              <div class="skeleton" x-show="loading"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" x-show="activeTab === 'spp'">
+          <div class="form-group" style="max-width: 220px;">
+            <select class="form-select" x-model="statusSppFilter" @change="loadAll">
+              <option value="">Semua Status</option>
+              <option value="belum">Belum Lunas</option>
+              <option value="lunas">Lunas</option>
+            </select>
+          </div>
+
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && sppList.length === 0">
+            <div class="empty-state-title">Belum Ada Tagihan SPP</div>
+            <p>Klik Buat Tagihan untuk membuat tagihan SPP bulan ini bagi seluruh siswa aktif.</p>
+            <button type="button" class="btn btn-primary" @click="generateSpp" :disabled="saving">Buat Tagihan SPP</button>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && sppList.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Siswa</th>
+                  <th>Bulan</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="item in sppList" :key="item.ID_Transaksi">
+                  <tr>
+                    <td>
+                      <strong x-text="item.Nama_Siswa"></strong>
+                      <div x-text="item.ID_Siswa"></div>
+                    </td>
+                    <td x-text="item.Bulan_Tagihan"></td>
+                    <td class="tabular-nums" x-text="formatRupiah(item.Nominal)"></td>
+                    <td>
+                      <span class="badge" :class="item.Status === 'lunas' ? 'badge-success' : 'badge-warning'" x-text="item.Status"></span>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-primary" x-show="item.Status !== 'lunas'" @click="bayarSpp(item)">Tandai Lunas</button>
+                      <span x-show="item.Status === 'lunas'" x-text="formatTanggal(item.Tanggal_Bayar)"></span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" x-show="activeTab === 'buku' && showKasForm" style="margin-bottom: 16px;">
+          <h2 class="topbar-title">Catat Transaksi Kas</h2>
+          <form @submit.prevent="submitKas" style="margin-top: 16px;">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="kasTanggal">Tanggal</label>
+                <input id="kasTanggal" type="date" class="form-input" x-model="kasForm.Tanggal" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kasTipe">Tipe</label>
+                <select id="kasTipe" class="form-select" x-model="kasForm.Tipe">
+                  <option value="keluar">Pengeluaran</option>
+                  <option value="masuk">Pemasukan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kasKategori">Kategori</label>
+                <select id="kasKategori" class="form-select" x-model="kasForm.Kategori">
+                  <option value="Sewa Tempat">Sewa Tempat</option>
+                  <option value="Utilitas (Listrik/WiFi)">Utilitas (Listrik/WiFi)</option>
+                  <option value="Langganan Aplikasi">Langganan Aplikasi</option>
+                  <option value="Operasional Belajar & ATK">Operasional Belajar & ATK</option>
+                  <option value="Peralatan & Aset">Peralatan & Aset</option>
+                  <option value="Konsumsi">Konsumsi</option>
+                  <option value="Promosi & Marketing">Promosi & Marketing</option>
+                  <option value="Biaya Pendaftaran">Biaya Pendaftaran</option>
+                  <option value="Modul / Buku">Modul / Buku</option>
+                  <option value="Pendapatan Lain-lain">Pendapatan Lain-lain</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kasNominal">Nominal (Rp)</label>
+                <input id="kasNominal" type="number" min="1" class="form-input" x-model="kasForm.Nominal" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kasMetode">Metode</label>
+                <select id="kasMetode" class="form-select" x-model="kasForm.Metode">
+                  <option value="tunai">Tunai</option>
+                  <option value="transfer">Transfer</option>
+                  <option value="qris">QRIS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="kasBukti">Link Bukti Nota (Opsional)</label>
+                <input id="kasBukti" type="url" class="form-input" placeholder="https://drive.google.com/..." x-model="kasForm.Bukti_URL">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="kasDesc">Deskripsi</label>
+              <input id="kasDesc" type="text" class="form-input" placeholder="Contoh: Beli spidol dan kertas HVS" x-model="kasForm.Deskripsi" required>
+            </div>
+            <div class="topbar-actions">
+              <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Transaksi</button>
+              <button type="button" class="btn btn-outline" @click="showKasForm = false">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" x-show="activeTab === 'buku'">
+          <div class="form-group" style="max-width: 220px;">
+            <select class="form-select" x-model="tipeFilter" @change="loadAll">
+              <option value="">Semua Tipe</option>
+              <option value="masuk">Pemasukan</option>
+              <option value="keluar">Pengeluaran</option>
+            </select>
+          </div>
+
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && kasList.length === 0">
+            <div class="empty-state-title">Belum Ada Transaksi Kas</div>
+            <p>Catat pemasukan atau pengeluaran pertama, atau tandai SPP siswa lunas.</p>
+            <button type="button" class="btn btn-primary" @click="openKasForm">Catat Kas</button>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && kasList.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kategori & Deskripsi</th>
+                  <th>Tipe</th>
+                  <th>Metode</th>
+                  <th>Nominal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="row in kasList" :key="row.ID_Jurnal">
+                  <tr>
+                    <td x-text="formatTanggal(row.Tanggal)"></td>
+                    <td>
+                      <strong x-text="row.Kategori"></strong>
+                      <div x-text="row.Deskripsi"></div>
+                    </td>
+                    <td>
+                      <span class="badge" :class="row.Tipe === 'masuk' ? 'badge-success' : 'badge-danger'" x-text="row.Tipe"></span>
+                    </td>
+                    <td x-text="row.Metode"></td>
+                    <td class="tabular-nums" x-text="formatRupiah(row.Nominal)"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" x-show="activeTab === 'honor'">
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && honorList.length === 0">
+            <div class="empty-state-title">Belum Ada Rekap Honor</div>
+            <p>Tambahkan tentor dan validasi jurnal mengajar untuk menghitung honor bulan ini.</p>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && honorList.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tentor</th>
+                  <th>Sesi Valid</th>
+                  <th>Tarif / Sesi</th>
+                  <th>Total Honor</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="h in honorList" :key="h.ID_Tentor">
+                  <tr>
+                    <td>
+                      <strong x-text="h.Nama_Lengkap"></strong>
+                      <div x-text="h.ID_Tentor"></div>
+                    </td>
+                    <td class="tabular-nums" x-text="h.Sesi_Valid"></td>
+                    <td class="tabular-nums" x-text="formatRupiah(h.Tarif_Per_Sesi)"></td>
+                    <td class="tabular-nums" x-text="formatRupiah(h.Total_Honor)"></td>
+                    <td>
+                      <span class="badge badge-success" x-show="h.Sudah_Dibayar">Sudah Dibayar</span>
+                      <button type="button" class="btn btn-primary" x-show="!h.Sudah_Dibayar && h.Total_Honor > 0" @click="bayarHonor(h)">Catat Bayar Honor</button>
+                      <span class="badge badge-warning" x-show="!h.Sudah_Dibayar && h.Total_Honor === 0">Belum Ada Sesi</span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item active">Kas</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
