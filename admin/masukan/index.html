@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kotak Masuk — SABILAJAR Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/core/ui.js" defer></script>
+  <script src="/assets/js/pages/admin/masukan.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminMasukan" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor &amp; Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas &amp; Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP &amp; Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS &amp; Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+        <a href="/admin/masukan" class="nav-link active">Kotak Masuk</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Kotak Masuk Masukan &amp; Kendala</h1>
+        <div class="topbar-actions">
+          <select class="form-select" x-model="filterStatus" @change="loadItems">
+            <option value="baru">Baru</option>
+            <option value="diproses">Diproses</option>
+            <option value="selesai">Selesai</option>
+            <option value="">Semua Status</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="card" x-show="selectedItem" style="margin-bottom: 16px;">
+          <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 12px;">
+            <div>
+              <h2 class="topbar-title" x-text="selectedItem ? selectedItem.Kategori : ''"></h2>
+              <small x-text="selectedItem ? (selectedItem.Nama_Pengirim + ' (' + selectedItem.Role + ') · ' + selectedItem.Halaman + ' · ' + selectedItem.Versi_App) : ''"></small>
+            </div>
+            <button type="button" class="btn btn-outline" @click="closeDetail">Tutup</button>
+          </div>
+
+          <p style="margin-bottom: 16px;" x-text="selectedItem ? selectedItem.Pesan : ''"></p>
+
+          <form @submit.prevent="submitUpdate">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="mStatus">Status Tindak Lanjut</label>
+                <select id="mStatus" class="form-select" x-model="statusDraft">
+                  <option value="baru">Baru</option>
+                  <option value="diproses">Diproses</option>
+                  <option value="selesai">Selesai</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mCatatan">Catatan Admin / Rencana Versi</label>
+              <textarea id="mCatatan" rows="3" class="form-textarea" placeholder="Misal: Dijadwalkan diperbaiki pada V.1.0.2..." x-model="catatanDraft"></textarea>
+            </div>
+            <div class="topbar-actions">
+              <button type="submit" class="btn btn-primary" :disabled="saving">
+                <span x-show="!saving">Simpan Perubahan</span>
+                <span x-show="saving">Menyimpan...</span>
+              </button>
+              <button type="button" class="btn btn-outline" @click="closeDetail">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && items.length === 0">
+            <div class="empty-state-title">Kotak Masuk Kosong</div>
+            <p>Belum ada laporan kendala atau saran fitur dari Tentor maupun Siswa pada filter status ini.</p>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && items.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Pengirim</th>
+                  <th>Kategori &amp; Pesan</th>
+                  <th>Halaman / Versi</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="item in items" :key="item.ID_Masukan">
+                  <tr>
+                    <td x-text="formatTanggal(item.Tanggal)"></td>
+                    <td>
+                      <strong x-text="item.Nama_Pengirim"></strong>
+                      <div>
+                        <span class="badge" :class="getRoleBadge(item.Role)" x-text="item.Role"></span>
+                      </div>
+                    </td>
+                    <td>
+                      <strong x-text="item.Kategori"></strong>
+                      <div x-text="item.Pesan"></div>
+                    </td>
+                    <td>
+                      <div x-text="item.Halaman || '-'"></div>
+                      <small x-text="item.Versi_App || '-'"></small>
+                    </td>
+                    <td>
+                      <span class="badge" :class="getStatusBadge(item.Status)" x-text="item.Status"></span>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-outline" @click="openDetail(item)">Tindak Lanjut</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+      <a href="/admin/masukan" class="bottom-nav-item active">Masukan</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
