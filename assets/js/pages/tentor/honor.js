@@ -2,7 +2,7 @@ document.addEventListener('alpine:init', () => {
   Alpine.data('tentorHonor', () => ({
     user: null,
     loading: true,
-    bulanFilter: new Date().toISOString().slice(0, 7),
+    bulanFilter: window.SabilajarUtils.currentMonthLocal(),
     errorMessage: '',
     rekap: null,
 
