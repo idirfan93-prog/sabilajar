@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tentor & Validasi — SABILAJAR Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/admin/tentor.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminTentor" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link active">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Tentor & Validasi</h1>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" x-show="activeTab === 'tentor'" @click="openCreate">Tambah Tentor</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <div class="topbar-actions" style="margin-bottom: 16px;">
+          <button type="button" class="btn" :class="activeTab === 'tentor' ? 'btn-navy' : 'btn-outline'" @click="activeTab = 'tentor'">Data Tentor</button>
+          <button type="button" class="btn" :class="activeTab === 'validasi' ? 'btn-navy' : 'btn-outline'" @click="activeTab = 'validasi'">Validasi Jurnal</button>
+        </div>
+
+        <section class="card" x-show="showForm && activeTab === 'tentor'" style="margin-bottom: 16px;">
+          <h2 class="topbar-title" x-text="form.ID_Tentor ? 'Edit Data Tentor' : 'Tambah Tentor Baru'"></h2>
+          <form @submit.prevent="submitForm" style="margin-top: 16px;">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="tNama">Nama Lengkap</label>
+                <input id="tNama" type="text" class="form-input" x-model="form.Nama_Lengkap" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tMapel">Mapel Utama</label>
+                <input id="tMapel" type="text" class="form-input" placeholder="Misal: Matematika, Bahasa Indonesia" x-model="form.Mapel_Utama">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tWa">No. WhatsApp</label>
+                <input id="tWa" type="text" class="form-input" x-model="form.No_WA">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tTarif">Tarif per Sesi (Rp)</label>
+                <input id="tTarif" type="number" min="0" class="form-input" x-model="form.Tarif_Per_Sesi">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tStatus">Status</label>
+                <select id="tStatus" class="form-select" x-model="form.Status">
+                  <option value="aktif">Aktif</option>
+                  <option value="nonaktif">Nonaktif</option>
+                </select>
+              </div>
+              <div class="form-group" x-show="!form.ID_Tentor">
+                <label class="form-label" for="tUser">Username Login</label>
+                <input id="tUser" type="text" class="form-input" placeholder="Kosongkan = otomatis dari ID" x-model="form.Username">
+              </div>
+              <div class="form-group" x-show="!form.ID_Tentor">
+                <label class="form-label" for="tPass">Password Awal (min. 6 karakter)</label>
+                <input id="tPass" type="text" class="form-input" x-model="form.Password_Awal">
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button type="submit" class="btn btn-primary" :disabled="saving">
+                <span x-show="!saving">Simpan Tentor</span>
+                <span x-show="saving">Menyimpan...</span>
+              </button>
+              <button type="button" class="btn btn-outline" @click="closeForm">Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" x-show="activeTab === 'tentor'">
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && tentorList.length === 0">
+            <div class="empty-state-title">Belum Ada Data Tentor</div>
+            <p>Tambahkan tentor untuk mulai mengatur jadwal kelas dan honor mengajar.</p>
+            <button type="button" class="btn btn-primary" @click="openCreate">Tambah Tentor</button>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && tentorList.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nama Tentor</th>
+                  <th>Mapel Utama</th>
+                  <th>No. WA</th>
+                  <th>Tarif / Sesi</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="t in tentorList" :key="t.ID_Tentor">
+                  <tr>
+                    <td>
+                      <strong x-text="t.Nama_Lengkap"></strong>
+                      <div x-text="t.ID_Tentor"></div>
+                    </td>
+                    <td x-text="t.Mapel_Utama || '-'"></td>
+                    <td x-text="t.No_WA || '-'"></td>
+                    <td class="tabular-nums" x-text="formatRupiah(t.Tarif_Per_Sesi)"></td>
+                    <td>
+                      <span class="badge" :class="t.Status === 'aktif' ? 'badge-success' : 'badge-warning'" x-text="t.Status"></span>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-outline" @click="openEdit(t)">Edit</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" x-show="activeTab === 'validasi'">
+          <div class="form-group" style="max-width: 240px;">
+            <select class="form-select" x-model="filterStatus">
+              <option value="pending">Menunggu Validasi</option>
+              <option value="valid">Sudah Valid</option>
+              <option value="">Semua Status</option>
+            </select>
+          </div>
+
+          <div class="empty-state" x-show="filteredSesi.length === 0">
+            <div class="empty-state-title">Tidak Ada Jurnal</div>
+            <p>Belum ada catatan sesi mengajar pada filter status ini.</p>
+          </div>
+
+          <div class="table-wrap" x-show="filteredSesi.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Tentor & Kelas</th>
+                  <th>Materi Diajarkan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="s in filteredSesi" :key="s.ID_Sesi">
+                  <tr>
+                    <td x-text="formatTanggal(s.Tanggal)"></td>
+                    <td>
+                      <strong x-text="getNamaTentor(s.ID_Tentor)"></strong>
+                      <div x-text="getNamaKelas(s.ID_Kelas)"></div>
+                    </td>
+                    <td x-text="s.Materi_Diajarkan"></td>
+                    <td>
+                      <span class="badge" :class="s.Validasi_Admin === 'valid' ? 'badge-success' : 'badge-warning'" x-text="s.Validasi_Admin"></span>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-primary" x-show="s.Validasi_Admin !== 'valid'" @click="validateSesi(s, 'valid')">Validasi</button>
+                      <button type="button" class="btn btn-outline" x-show="s.Validasi_Admin === 'valid'" @click="validateSesi(s, 'pending')">Batalkan</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item active">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
