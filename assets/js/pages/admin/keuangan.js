@@ -5,7 +5,7 @@ document.addEventListener('alpine:init', () => {
     loading: true,
     saving: false,
     showKasForm: false,
-    bulanFilter: new Date().toISOString().slice(0, 7),
+    bulanFilter: window.SabilajarUtils.currentMonthLocal(),
     tipeFilter: '',
     statusSppFilter: '',
     errorMessage: '',
@@ -22,7 +22,7 @@ document.addEventListener('alpine:init', () => {
       saldoKas: 0
     },
     kasForm: {
-      Tanggal: new Date().toISOString().slice(0, 10),
+      Tanggal: window.SabilajarUtils.todayLocal(),
       Tipe: 'keluar',
       Kategori: 'Operasional Belajar & ATK',
       Deskripsi: '',
