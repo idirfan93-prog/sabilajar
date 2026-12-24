@@ -1,0 +1,9 @@
+/*.html
+  Cache-Control: no-cache, must-revalidate
+
+/assets/css/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/js/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
