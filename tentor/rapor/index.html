@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapor Siswa — SABILAJAR Tentor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/pages/tentor/rapor.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="tentorRapor" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Tentor</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/tentor" class="nav-link">Beranda</a>
+        <a href="/tentor/absensi" class="nav-link">Absensi & Jurnal</a>
+        <a href="/tentor/lms" class="nav-link">Materi & Kuis</a>
+        <a href="/tentor/rapor" class="nav-link active">Rapor Siswa</a>
+        <a href="/tentor/honor" class="nav-link">Rekap Honor</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Rapor Siswa</h1>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="card" style="margin-bottom: 16px;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="trPaket">Filter Paket Ujian</label>
+              <select id="trPaket" class="form-select" x-model="filterPaket" @change="loadAll">
+                <option value="">Semua Paket</option>
+                <template x-for="p in paketOptions" :key="p">
+                  <option :value="p" x-text="p"></option>
+                </template>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="trSiswa">Filter Siswa</label>
+              <select id="trSiswa" class="form-select" x-model="filterSiswa" @change="loadAll">
+                <option value="">Semua Siswa Kelas Saya</option>
+                <template x-for="s in siswaList" :key="s.ID_Siswa">
+                  <option :value="s.ID_Siswa" x-text="s.Nama_Lengkap"></option>
+                </template>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" x-show="selectedRapor" style="margin-bottom: 16px;">
+          <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 12px;">
+            <div>
+              <h2 class="topbar-title" x-text="selectedRapor ? selectedRapor.Nama_Siswa : ''"></h2>
+              <small x-text="selectedRapor ? (selectedRapor.Paket_Ujian + ' · ' + selectedRapor.Mapel) : ''"></small>
+            </div>
+            <button type="button" class="btn btn-outline" @click="closeDetail">Tutup</button>
+          </div>
+
+          <div class="grid-kpi" style="margin-bottom: 16px;">
+            <div class="card">
+              <div class="kpi-label">Skor Akademik</div>
+              <div class="kpi-value tabular-nums" x-text="selectedRapor ? selectedRapor.Skor_Akademik : 0"></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Benar</div>
+              <div class="kpi-value tabular-nums" x-text="selectedRapor ? selectedRapor.Benar : 0"></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Sebagian</div>
+              <div class="kpi-value tabular-nums" x-text="selectedRapor ? selectedRapor.Sebagian : 0"></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Salah</div>
+              <div class="kpi-value tabular-nums" x-text="selectedRapor ? selectedRapor.Salah : 0"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 16px;">
+            <div class="card">
+              <h3 class="topbar-title">A. Capaian Kompetensi</h3>
+              <div x-show="!selectedRapor || !selectedRapor.Kompetensi || selectedRapor.Kompetensi.length === 0">
+                <p>Rincian kompetensi belum tersedia untuk paket ini.</p>
+              </div>
+              <template x-for="(el, idx) in (selectedRapor && selectedRapor.Kompetensi ? selectedRapor.Kompetensi : [])" :key="idx">
+                <div style="margin-top: 12px;">
+                  <div class="topbar-actions" style="justify-content: space-between;">
+                    <strong x-text="el.elemen"></strong>
+                    <span class="badge tabular-nums" :class="getCapaianBadge(el.capaian)" x-text="el.capaian + '%'"></span>
+                  </div>
+                  <template x-for="(ind, iIdx) in (el.indikator || [])" :key="iIdx">
+                    <div class="topbar-actions" style="justify-content: space-between; margin-top: 4px;">
+                      <small x-text="ind.nama"></small>
+                      <small class="tabular-nums" x-text="ind.capaian + '%'"></small>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+
+            <div class="card">
+              <h3 class="topbar-title">B. Analisis Akademik</h3>
+              <p x-text="selectedRapor && selectedRapor.Analisis && selectedRapor.Analisis.ringkasan ? selectedRapor.Analisis.ringkasan : 'Belum ada narasi analisis.'"></p>
+
+              <div class="alert alert-success" x-show="selectedRapor && selectedRapor.Analisis && selectedRapor.Analisis.kekuatan_utama && selectedRapor.Analisis.kekuatan_utama.length > 0">
+                <strong>Kekuatan Utama:</strong>
+                <ul>
+                  <template x-for="(k, kIdx) in (selectedRapor && selectedRapor.Analisis ? (selectedRapor.Analisis.kekuatan_utama || []) : [])" :key="kIdx">
+                    <li x-text="k"></li>
+                  </template>
+                </ul>
+              </div>
+
+              <div class="alert" style="background: var(--status-warning-bg); color: var(--text-main);" x-show="selectedRapor && selectedRapor.Analisis && selectedRapor.Analisis.kelemahan_miskonsepsi && selectedRapor.Analisis.kelemahan_miskonsepsi.length > 0">
+                <strong>Perlu Ditingkatkan:</strong>
+                <ul>
+                  <template x-for="(w, wIdx) in (selectedRapor && selectedRapor.Analisis ? (selectedRapor.Analisis.kelemahan_miskonsepsi || []) : [])" :key="wIdx">
+                    <li x-text="w"></li>
+                  </template>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="noteTentor">Catatan Tentor (tampil di rapor siswa)</label>
+            <textarea id="noteTentor" rows="3" class="form-textarea" x-model="noteDraft" placeholder="Tulis evaluasi dan rekomendasi belajar untuk siswa..."></textarea>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-primary" @click="saveNote" :disabled="savingNote">
+              <span x-show="!savingNote">Simpan Catatan</span>
+              <span x-show="savingNote">Menyimpan...</span>
+            </button>
+            <a
+              class="btn btn-outline"
+              target="_blank"
+              rel="noopener noreferrer"
+              x-show="selectedRapor && selectedRapor.Link_Laporan_CBT"
+              :href="selectedRapor ? selectedRapor.Link_Laporan_CBT : '#'"
+            >
+              Buka Pembahasan di CBT
+            </a>
+          </div>
+        </section>
+
+        <section class="card">
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && items.length === 0">
+            <div class="empty-state-title">Belum Ada Rapor Tryout TKA</div>
+            <p>Hasil tryout siswa di kelas Anda akan muncul setelah Admin melakukan sinkronisasi CBT.</p>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && items.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Siswa</th>
+                  <th>Paket Ujian</th>
+                  <th>Mapel</th>
+                  <th>Skor</th>
+                  <th>B / Sb / S</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="r in items" :key="r.ID_Sync">
+                  <tr>
+                    <td>
+                      <strong x-text="r.Nama_Siswa"></strong>
+                      <div x-text="r.NISN_Username"></div>
+                    </td>
+                    <td x-text="r.Paket_Ujian"></td>
+                    <td x-text="r.Mapel || '-'"></td>
+                    <td>
+                      <span class="badge tabular-nums" :class="getCapaianBadge(r.Skor_Akademik)" x-text="r.Skor_Akademik"></span>
+                    </td>
+                    <td class="tabular-nums" x-text="r.Benar + ' / ' + r.Sebagian + ' / ' + r.Salah"></td>
+                    <td>
+                      <button type="button" class="btn btn-primary" @click="openDetail(r)">Buka Rapor</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/tentor" class="bottom-nav-item">Beranda</a>
+      <a href="/tentor/absensi" class="bottom-nav-item">Absensi</a>
+      <a href="/tentor/lms" class="bottom-nav-item">LMS</a>
+      <a href="/tentor/rapor" class="bottom-nav-item active">Rapor</a>
+      <a href="/tentor/honor" class="bottom-nav-item">Honor</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
