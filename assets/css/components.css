@@ -14,6 +14,11 @@
   box-shadow: var(--shadow-md);
 }
 
+.hero-card .kpi-value {
+  color: #ffffff;
+}
+
+
 .kpi-label {
   font-size: 12px;
   font-weight: 600;
