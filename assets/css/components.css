@@ -311,3 +311,22 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.88);
   border-color: rgba(203, 213, 225, 0.85);
 }
+
+.auth-footer-link {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.auth-footer-link a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.auth-footer-link a:hover {
+  color: var(--brand-navy);
+}
