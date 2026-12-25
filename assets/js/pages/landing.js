@@ -25,6 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('img[data-asset]').forEach((img) => {
     const key = img.getAttribute('data-asset');
     const url = UI_ASSETS[key];
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+    });
     if (url) {
       img.src = url;
     } else {

@@ -330,3 +330,23 @@ button:focus-visible {
 .auth-footer-link a:hover {
   color: var(--brand-navy);
 }
+
+.auth-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.auth-checkbox-label {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-xs {
+  padding: 4px 10px;
+  font-size: 12px;
+}
