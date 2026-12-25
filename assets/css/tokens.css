@@ -31,11 +31,15 @@
 }
 
 [data-theme="frosted-light"] {
-  --bg-canvas: linear-gradient(135deg, #e8f4fc 0%, #f4f7fb 45%, #f5edf5 100%);
-  --bg-surface: rgba(255, 255, 255, 0.72);
-  --border-color: rgba(255, 255, 255, 0.85);
-  --shadow-sm: 0 4px 16px rgba(5, 88, 138, 0.06);
-  --shadow-md: 0 12px 32px rgba(5, 88, 138, 0.12);
+  --bg-canvas:
+    radial-gradient(circle at 8% 12%, rgba(0, 166, 227, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 92% 8%, rgba(240, 24, 107, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 75% 88%, rgba(5, 88, 138, 0.16) 0%, transparent 45%),
+    linear-gradient(135deg, #dff0fb 0%, #eef4fa 50%, #f8ebf2 100%);
+  --bg-surface: rgba(255, 255, 255, 0.58);
+  --border-color: rgba(255, 255, 255, 0.82);
+  --shadow-sm: 0 8px 24px rgba(5, 88, 138, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-md: 0 16px 36px rgba(5, 88, 138, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --radius-md: 16px;
   --radius-lg: 20px;
 }
