@@ -16,6 +16,7 @@
     <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="/assets/js/core/auth.js" defer></script>
   <script src="/assets/js/core/ui.js" defer></script>
+  <script src="/assets/js/core/editor.js" defer></script>
 
   <script src="/assets/js/pages/tentor/lms.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
@@ -83,19 +84,6 @@
                 <input id="tmJudul" type="text" class="form-input" x-model="materiForm.Judul_Materi" required>
               </div>
               <div class="form-group">
-                <label class="form-label" for="tmTipe">Tipe Konten</label>
-                <select id="tmTipe" class="form-select" x-model="materiForm.Tipe_Konten">
-                  <option value="video">Video YouTube</option>
-                  <option value="pdf">PDF Drive</option>
-                  <option value="catatan">Catatan</option>
-                  <option value="link_cbt">Link Tryout CBT</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="tmUrl">URL Konten</label>
-                <input id="tmUrl" type="url" class="form-input" placeholder="https://..." x-model="materiForm.URL_Konten">
-              </div>
-              <div class="form-group">
                 <label class="form-label" for="tmUrut">Urutan</label>
                 <input id="tmUrut" type="number" min="1" class="form-input" x-model="materiForm.Urutan">
               </div>
@@ -107,13 +95,99 @@
                 </select>
               </div>
             </div>
+
             <div class="form-group">
-              <label class="form-label" for="tmRingkas">Ringkasan (Tampil ke Siswa)</label>
-              <textarea id="tmRingkas" rows="3" class="form-textarea" x-model="materiForm.Ringkasan"></textarea>
+              <label class="form-label">Isi Materi / Ringkasan (Tampil ke Siswa)</label>
+              <div class="rich-editor">
+                <div class="rich-editor-tabs">
+                  <div class="rich-tab-group">
+                    <button type="button" class="rich-tab-btn" :class="ringkasanMode === 'compose' ? 'active' : ''" @click="switchEditorMode('ringkasan', 'compose')">Tulis</button>
+                    <button type="button" class="rich-tab-btn" :class="ringkasanMode === 'code' ? 'active' : ''" @click="switchEditorMode('ringkasan', 'code')">HTML / JSON</button>
+                    <button type="button" class="rich-tab-btn" :class="ringkasanMode === 'preview' ? 'active' : ''" @click="switchEditorMode('ringkasan', 'preview')">Preview</button>
+                  </div>
+                  <small x-show="uploadingEditorKey === 'ringkasan'">Mengunggah gambar...</small>
+                </div>
+                <div class="rich-toolbar" x-show="ringkasanMode === 'compose'">
+                  <button type="button" class="rich-tool-btn" @click="editorExec('ringkasan', 'bold')"><strong>B</strong></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('ringkasan', 'italic')"><em>I</em></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('ringkasan', 'underline')"><u>U</u></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('ringkasan', 'formatBlock', 'h3')">H3</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('ringkasan', 'insertUnorderedList')">• List</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('ringkasan', 'insertOrderedList')">1. List</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('ringkasan', 'formatBlock', 'blockquote')">Quote</button>
+                  <label class="rich-tool-btn" style="cursor:pointer;">
+                    <span>Gambar</span>
+                    <input type="file" accept="image/*" style="display:none;" @change="insertEditorImage($event, 'ringkasan')" :disabled="uploadingEditorKey !== ''">
+                  </label>
+                  <button type="button" class="rich-tool-btn" @click="insertEditorUrl('ringkasan')">URL / Video</button>
+                </div>
+                <div
+                  x-ref="ringkasanEditor"
+                  x-show="ringkasanMode === 'compose'"
+                  class="rich-compose-area rich-content-render"
+                  contenteditable="true"
+                  data-placeholder="Tulis materi lengkap, sisipkan gambar, video YouTube, atau tautan PDF/CBT di sini..."
+                  @input="syncEditorFromCompose('ringkasan')"
+                ></div>
+                <textarea
+                  x-show="ringkasanMode === 'code'"
+                  class="rich-code-area"
+                  placeholder="Tempel kode HTML atau JSON materi di sini..."
+                  x-model="materiForm.Ringkasan"
+                ></textarea>
+                <div
+                  x-show="ringkasanMode === 'preview'"
+                  class="rich-preview-area rich-content-render"
+                  x-html="getEditorPreview('ringkasan') || '<p><em>Belum ada isi materi.</em></p>'"
+                ></div>
+              </div>
             </div>
+
             <div class="form-group">
-              <label class="form-label" for="tmPanduan">Buku Guru / Trik Mengajar (Khusus Admin & Tentor)</label>
-              <textarea id="tmPanduan" rows="4" class="form-textarea" placeholder="Tulis jembatan keledai, hack cepat, miskonsepsi umum siswa, atau pembagian waktu mengajar..." x-model="materiForm.Panduan_Tentor"></textarea>
+              <label class="form-label">Buku Guru / Trik Mengajar (Khusus Admin & Tentor)</label>
+              <div class="rich-editor">
+                <div class="rich-editor-tabs">
+                  <div class="rich-tab-group">
+                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'compose' ? 'active' : ''" @click="switchEditorMode('panduan', 'compose')">Tulis</button>
+                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'code' ? 'active' : ''" @click="switchEditorMode('panduan', 'code')">HTML / JSON</button>
+                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'preview' ? 'active' : ''" @click="switchEditorMode('panduan', 'preview')">Preview</button>
+                  </div>
+                  <small x-show="uploadingEditorKey === 'panduan'">Mengunggah gambar...</small>
+                </div>
+                <div class="rich-toolbar" x-show="panduanMode === 'compose'">
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'bold')"><strong>B</strong></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'italic')"><em>I</em></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'underline')"><u>U</u></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'formatBlock', 'h3')">H3</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'insertUnorderedList')">• List</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'insertOrderedList')">1. List</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'formatBlock', 'blockquote')">Quote</button>
+                  <label class="rich-tool-btn" style="cursor:pointer;">
+                    <span>Gambar</span>
+                    <input type="file" accept="image/*" style="display:none;" @change="insertEditorImage($event, 'panduan')" :disabled="uploadingEditorKey !== ''">
+                  </label>
+                  <button type="button" class="rich-tool-btn" @click="insertEditorUrl('panduan')">URL / Video</button>
+                </div>
+                <div
+                  x-ref="panduanEditor"
+                  x-show="panduanMode === 'compose'"
+                  class="rich-compose-area rich-content-render"
+                  contenteditable="true"
+                  data-placeholder="Tulis jembatan keledai, hack cepat, miskonsepsi umum siswa, atau pembagian waktu mengajar..."
+                  @input="syncEditorFromCompose('panduan')"
+                ></div>
+                <textarea
+                  x-show="panduanMode === 'code'"
+                  class="rich-code-area"
+                  placeholder="Tempel kode HTML atau JSON panduan guru di sini..."
+                  x-model="materiForm.Panduan_Tentor"
+                ></textarea>
+                <div
+                  x-show="panduanMode === 'preview'"
+                  class="rich-preview-area rich-content-render"
+                  x-html="getEditorPreview('panduan') || '<p><em>Belum ada panduan mengajar.</em></p>'"
+                ></div>
+              </div>
             </div>
             <div class="topbar-actions">
               <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Materi</button>
@@ -336,7 +410,7 @@
           <h2 class="sabilajar-modal-title"><i data-lucide="book-open"></i><span x-text="'Buku Guru: ' + (panduanMateri ? panduanMateri.Judul_Materi : '')"></span></h2>
           <button type="button" class="icon-info-btn" @click="showPanduanModal = false" aria-label="Tutup"><i data-lucide="x"></i></button>
         </div>
-        <div class="panduan-body" x-text="panduanMateri ? (panduanMateri.Panduan_Tentor || 'Belum ada catatan panduan mengajar.') : ''"></div>
+        <div class="panduan-body rich-content-render" x-html="panduanMateri && panduanMateri.Panduan_Tentor ? (window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(panduanMateri.Panduan_Tentor) : panduanMateri.Panduan_Tentor) : 'Belum ada catatan panduan mengajar.'"></div>
       </div>
     </div>
 
