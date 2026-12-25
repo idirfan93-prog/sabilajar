@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Akun — SABILAJAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/core/ui.js" defer></script>
+  <script src="/assets/js/pages/admin/akun.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminAkun" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link active">Pengaturan Akun</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 class="topbar-title">Pengaturan Akun</h1>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline" @click="loadAkun" :disabled="loading">Muat Ulang</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+
+        <section class="grid-kpi">
+          <div class="card">
+            <div class="kpi-label">Total Akun</div>
+            <div class="kpi-value tabular-nums" x-text="akunList.length"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Aktif (≤ 15 Menit)</div>
+            <div class="kpi-value tabular-nums" x-text="onlineCount"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Permintaan Reset</div>
+            <div class="kpi-value tabular-nums" x-text="resetRequestCount"></div>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top: 16px;">
+          <h2 class="topbar-title" style="margin-bottom: 12px;">Ganti Password Saya</h2>
+          <form @submit.prevent="submitChangePassword">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="oldPass">Password Lama</label>
+                <input id="oldPass" type="password" class="form-input" autocomplete="current-password" x-model="passwordForm.oldPassword" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newPass">Password Baru (min. 6 karakter)</label>
+                <input id="newPass" type="password" class="form-input" autocomplete="new-password" minlength="6" x-model="passwordForm.newPassword" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confPass">Konfirmasi Password Baru</label>
+              <input id="confPass" type="password" class="form-input" autocomplete="new-password" minlength="6" x-model="passwordForm.confirmPassword" required>
+            </div>
+            <button type="submit" class="btn btn-primary" :disabled="savingPassword">
+              <span x-show="!savingPassword">Simpan Password Baru</span>
+              <span x-show="savingPassword">Menyimpan...</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="card" style="margin-top: 16px;">
+          <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap;">
+            <h2 class="topbar-title" style="margin: 0;">Daftar Akun & Reset Password</h2>
+            <div class="topbar-actions" style="flex-wrap: wrap;">
+              <input type="text" class="form-input" style="width: 200px;" placeholder="Cari username / ID..." x-model="searchQuery">
+              <select class="form-select" style="width: auto;" x-model="filterRole">
+                <option value="">Semua Role</option>
+                <option value="admin">Admin</option>
+                <option value="tentor">Tentor</option>
+                <option value="siswa">Siswa</option>
+              </select>
+              <button
+                type="button"
+                class="btn"
+                :class="filterResetOnly ? 'btn-navy' : 'btn-outline'"
+                @click="filterResetOnly = !filterResetOnly"
+              >
+                <span x-text="'Minta Reset (' + resetRequestCount + ')'"></span>
+              </button>
+            </div>
+          </div>
+
+          <div x-show="loading">
+            <div class="skeleton"></div>
+          </div>
+
+          <div class="table-wrap" x-show="!loading && filteredAkun.length > 0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Aktif Terakhir</th>
+                  <th>Permintaan Reset</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="a in filteredAkun" :key="a.User_ID">
+                  <tr :class="hasResetRequest(a) ? 'akun-row-reset' : ''">
+                    <td>
+                      <span class="status-dot" :class="isOnline(a.Last_Login) ? 'online' : ''" :title="isOnline(a.Last_Login) ? 'Aktif baru-baru ini' : 'Offline'"></span>
+                      <strong x-text="a.Username"></strong>
+                      <div><small x-text="a.User_ID"></small></div>
+                    </td>
+                    <td>
+                      <span class="badge" :class="a.Role === 'admin' ? 'badge-navy' : (a.Role === 'tentor' ? 'badge-sky' : 'badge-success')" x-text="getRoleLabel(a.Role)"></span>
+                    </td>
+                    <td>
+                      <span class="badge" :class="a.Status === 'aktif' ? 'badge-success' : 'badge-danger'" x-text="a.Status || '-'"></span>
+                    </td>
+                    <td x-text="formatWaktu(a.Last_Login)"></td>
+                    <td>
+                      <span class="badge badge-warning" x-show="hasResetRequest(a)" x-text="'Diminta: ' + formatWaktu(a.Req_Reset)"></span>
+                      <small x-show="!hasResetRequest(a)">—</small>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-outline" @click="openResetModal(a)">Reset Password</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" x-show="!loading && filteredAkun.length === 0">
+            <p>Tidak ada akun yang sesuai dengan filter.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="sabilajar-modal-backdrop" x-show="showResetModal" @click.self="closeResetModal">
+      <div class="sabilajar-modal-card" role="dialog" aria-modal="true" style="max-width: 440px;">
+        <div class="sabilajar-modal-header">
+          <h2 class="sabilajar-modal-title"><i data-lucide="key-round"></i><span>Reset Password Akun</span></h2>
+          <button type="button" class="icon-info-btn" @click="closeResetModal" aria-label="Tutup"><i data-lucide="x"></i></button>
+        </div>
+        <p style="margin: 0 0 12px;">
+          Akun: <strong x-text="selectedAkun ? selectedAkun.Username : ''"></strong>
+          (<span x-text="selectedAkun ? getRoleLabel(selectedAkun.Role) : ''"></span>)
+        </p>
+        <form @submit.prevent="submitResetPassword">
+          <div class="form-group">
+            <label class="form-label" for="resetNewPass">Password Baru (min. 6 karakter)</label>
+            <input id="resetNewPass" type="text" class="form-input" placeholder="Masukkan password baru" minlength="6" x-model="resetPasswordValue" required>
+          </div>
+          <div class="topbar-actions">
+            <button type="submit" class="btn btn-primary" :disabled="savingReset">
+              <span x-show="!savingReset">Simpan & Reset</span>
+              <span x-show="savingReset">Memproses...</span>
+            </button>
+            <button type="button" class="btn btn-outline" @click="closeResetModal">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+    </nav>
+
+    <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
+  </div>
+</body>
+</html>
