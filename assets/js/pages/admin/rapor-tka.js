@@ -56,7 +56,7 @@ document.addEventListener('alpine:init', () => {
     async loadList() {
       this.loading = true;
       this.errorMessage = '';
-      const res = await window.SabilajarApi.post('rapor.list', {});
+      const res = await window.SabilajarApi.call('rapor.list', {});
       this.loading = false;
       if (!res || !res.success) {
         if (res && res.code !== 'UNAUTHORIZED') {
@@ -73,7 +73,7 @@ document.addEventListener('alpine:init', () => {
       this.syncing = true;
       this.errorMessage = '';
       this.successMessage = '';
-      const res = await window.SabilajarApi.post('cbt.sync', {});
+      const res = await window.SabilajarApi.call('cbt.sync', {});
       this.syncing = false;
       if (!res || !res.success) {
         this.errorMessage = (res && res.message) || 'Sinkronisasi nilai CBT gagal.';
@@ -98,7 +98,7 @@ document.addEventListener('alpine:init', () => {
       this.savingNote = true;
       this.errorMessage = '';
       this.successMessage = '';
-      const res = await window.SabilajarApi.post('rapor.note', {
+      const res = await window.SabilajarApi.call('rapor.note', {
         ID_Sync: this.selectedItem.ID_Sync,
         Catatan_Tentor: this.catatanDraft
       });
