@@ -57,14 +57,22 @@ document.addEventListener('alpine:init', () => {
       const clean = String(rawKodeOrName || '').trim();
       const key = clean.toUpperCase().replace(/\s+/g, '_');
       const map = {
+        BIN_IKHTISAR: { elemen: 'Pemahaman Tekstual', nama: 'Menyusun ikhtisar/bagan teks' },
+        BIN_TERSURAT: { elemen: 'Pemahaman Tekstual', nama: 'Mengidentifikasi informasi tersurat' },
+        BIN_UNGKAPAN: { elemen: 'Pemahaman Inferensial', nama: 'Menjelaskan makna ungkapan/idiom' },
         BIN_SIMPULAN: { elemen: 'Pemahaman Inferensial', nama: 'Menyimpulkan ide pokok, amanat, & tokoh' },
         BIN_PERUBAHAN: { elemen: 'Pemahaman Inferensial', nama: 'Menyimpulkan perubahan objek/karakter' },
-        BIN_UNGKAPAN: { elemen: 'Pemahaman Inferensial', nama: 'Menjelaskan makna ungkapan/idiom' },
-        BIN_TERSURAT: { elemen: 'Pemahaman Tekstual', nama: 'Mengidentifikasi informasi tersurat' },
-        BIN_IKHTISAR: { elemen: 'Pemahaman Tekstual', nama: 'Menyusun ikhtisar/bagan teks' },
-        BIN_RELEVANSI: { elemen: 'Evaluasi & Apresiasi', nama: 'Menilai relevansi & refleksi kehidupan' },
         BIN_KESESUAIAN: { elemen: 'Evaluasi & Apresiasi', nama: 'Menilai kesesuaian judul/ilustrasi teks' },
-        BIN_EMOSIONAL: { elemen: 'Evaluasi & Apresiasi', nama: 'Menyimpulkan respons emosional teks fiksi' }
+        BIN_RELEVANSI: { elemen: 'Evaluasi & Apresiasi', nama: 'Menilai relevansi & refleksi kehidupan' },
+        BIN_EMOSIONAL: { elemen: 'Evaluasi & Apresiasi', nama: 'Menyimpulkan respons emosional teks fiksi' },
+        MAT_BIL_PECAHAN: { elemen: 'Bilangan', nama: 'Pecahan senilai, perbandingan, pengurutan, & relasi antarbentuk' },
+        MAT_BIL_CACAH: { elemen: 'Bilangan', nama: 'Operasi hitung dasar bilangan cacah' },
+        MAT_BIL_OP_PECAHAN: { elemen: 'Bilangan', nama: 'Operasi pecahan & perkalian/pembagian dengan bilangan asli' },
+        MAT_BIL_KPK_FPB: { elemen: 'Bilangan', nama: 'Kelipatan, faktor, KPK, dan FPB bilangan asli' },
+        MAT_GEO_OBJEK: { elemen: 'Geometri & Pengukuran', nama: 'Sifat bangun datar & visualisasi bangun ruang' },
+        MAT_GEO_UKUR: { elemen: 'Geometri & Pengukuran', nama: 'Satuan baku, kecepatan, keliling, luas, volume, & sudut' },
+        MAT_DATA_SAJI: { elemen: 'Data', nama: 'Penyajian gambar, piktogram, diagram batang, & tabel frekuensi' },
+        MAT_DATA_OLAH: { elemen: 'Data', nama: 'Pengambilan informasi & penggunaan data untuk pemecahan masalah' }
       };
       if (map[key]) return map[key];
       return { elemen: clean, nama: clean };
