@@ -258,12 +258,16 @@
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
-              <label class="form-label" for="catatanTentorInput">Catatan Tentor</label>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label class="form-label" for="catatanTentorInput" style="margin: 0;">Catatan Tentor</label>
+                <small class="tabular-nums" style="color: var(--text-muted);" x-text="(catatanDraft || '').length + ' / 350'"></small>
+              </div>
               <textarea
                 id="catatanTentorInput"
                 class="form-input"
                 rows="3"
-                placeholder="Tulis evaluasi atau saran belajar untuk siswa..."
+                maxlength="350"
+                placeholder="Tulis evaluasi atau saran belajar untuk siswa (maks. 350 karakter)..."
                 x-model="catatanDraft"
               ></textarea>
             </div>
