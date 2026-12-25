@@ -68,30 +68,13 @@
             <div class="kpi-label">Permintaan Reset</div>
             <div class="kpi-value tabular-nums" x-text="resetRequestCount"></div>
           </div>
-        </section>
-
-        <section class="card" style="margin-top: 16px;">
-          <h2 class="topbar-title" style="margin-bottom: 12px;">Ganti Password Saya</h2>
-          <form @submit.prevent="submitChangePassword">
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="oldPass">Password Lama</label>
-                <input id="oldPass" type="password" class="form-input" autocomplete="current-password" x-model="passwordForm.oldPassword" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="newPass">Password Baru (min. 6 karakter)</label>
-                <input id="newPass" type="password" class="form-input" autocomplete="new-password" minlength="6" x-model="passwordForm.newPassword" required>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="confPass">Konfirmasi Password Baru</label>
-              <input id="confPass" type="password" class="form-input" autocomplete="new-password" minlength="6" x-model="passwordForm.confirmPassword" required>
-            </div>
-            <button type="submit" class="btn btn-primary" :disabled="savingPassword">
-              <span x-show="!savingPassword">Simpan Password Baru</span>
-              <span x-show="savingPassword">Menyimpan...</span>
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+            <div class="kpi-label">Keamanan Akun</div>
+            <button type="button" class="btn btn-primary btn-block" @click="openPasswordModal">
+              <i data-lucide="key-round"></i>
+              <span>Ganti Password</span>
             </button>
-          </form>
+          </div>
         </section>
 
         <section class="card" style="margin-top: 16px;">
@@ -169,6 +152,36 @@
           </div>
         </section>
       </main>
+    </div>
+
+    <div class="sabilajar-modal-backdrop" x-show="showPasswordModal" @click.self="closePasswordModal">
+      <div class="sabilajar-modal-card" role="dialog" aria-modal="true" style="max-width: 440px;">
+        <div class="sabilajar-modal-header">
+          <h2 class="sabilajar-modal-title"><i data-lucide="lock"></i><span>Ganti Password Saya</span></h2>
+          <button type="button" class="icon-info-btn" @click="closePasswordModal" aria-label="Tutup"><i data-lucide="x"></i></button>
+        </div>
+        <form @submit.prevent="submitChangePassword">
+          <div class="form-group">
+            <label class="form-label" for="oldPass">Password Lama</label>
+            <input id="oldPass" type="password" class="form-input" autocomplete="current-password" x-model="passwordForm.oldPassword" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPass">Password Baru (min. 6 karakter)</label>
+            <input id="newPass" type="password" class="form-input" autocomplete="new-password" minlength="6" x-model="passwordForm.newPassword" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confPass">Konfirmasi Password Baru</label>
+            <input id="confPass" type="password" class="form-input" autocomplete="new-password" minlength="6" x-model="passwordForm.confirmPassword" required>
+          </div>
+          <div class="topbar-actions">
+            <button type="submit" class="btn btn-primary" :disabled="savingPassword">
+              <span x-show="!savingPassword">Simpan Password Baru</span>
+              <span x-show="savingPassword">Menyimpan...</span>
+            </button>
+            <button type="button" class="btn btn-outline" @click="closePasswordModal">Batal</button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <div class="sabilajar-modal-backdrop" x-show="showResetModal" @click.self="closeResetModal">

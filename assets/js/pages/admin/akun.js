@@ -19,6 +19,7 @@ document.addEventListener('alpine:init', () => {
       confirmPassword: ''
     },
 
+    showPasswordModal: false,
     showResetModal: false,
     selectedAkun: null,
     resetPasswordValue: '',
@@ -134,6 +135,20 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
+    openPasswordModal() {
+      this.passwordForm = { oldPassword: '', newPassword: '', confirmPassword: '' };
+      this.errorMessage = '';
+      this.showPasswordModal = true;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+    },
+
+    closePasswordModal() {
+      this.showPasswordModal = false;
+      this.passwordForm = { oldPassword: '', newPassword: '', confirmPassword: '' };
+    },
+
     async submitChangePassword() {
       const oldP = this.passwordForm.oldPassword;
       const newP = this.passwordForm.newPassword;
@@ -162,7 +177,7 @@ document.addEventListener('alpine:init', () => {
         return;
       }
 
-      this.passwordForm = { oldPassword: '', newPassword: '', confirmPassword: '' };
+      this.closePasswordModal();
       this.showToast(res.message || 'Password berhasil diperbarui.', 'success');
     },
 
