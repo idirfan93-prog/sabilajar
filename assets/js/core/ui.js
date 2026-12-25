@@ -1,4 +1,30 @@
 (function () {
+  const THEME_STORAGE_KEY = 'sabilajar_theme';
+  const THEMES = [
+    { id: 'klasik', label: 'Tema: Klasik' },
+    { id: 'frosted-light', label: 'Tema: Frosted Light' }
+  ];
+
+  function getSavedTheme() {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY) || 'klasik';
+    return THEMES.some((t) => t.id === saved) ? saved : 'klasik';
+  }
+
+  function applyTheme(themeId) {
+    const valid = THEMES.some((t) => t.id === themeId) ? themeId : 'klasik';
+    if (valid === 'klasik') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', valid);
+    }
+    localStorage.setItem(THEME_STORAGE_KEY, valid);
+    document.querySelectorAll('.theme-select').forEach((sel) => {
+      sel.value = valid;
+    });
+  }
+
+  applyTheme(getSavedTheme());
+
   function refreshIcons() {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -109,6 +135,26 @@
     if (logoutBtn) {
       footer.appendChild(logoutBtn);
     }
+
+    const themeRow = document.createElement('label');
+    themeRow.className = 'theme-row';
+    themeRow.title = 'Pilih Tema Tampilan';
+    themeRow.innerHTML = '<i data-lucide="palette"></i>';
+    const themeSelect = document.createElement('select');
+    themeSelect.className = 'theme-select';
+    themeSelect.setAttribute('aria-label', 'Pilih Tema Tampilan');
+    THEMES.forEach((t) => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = t.label;
+      themeSelect.appendChild(opt);
+    });
+    themeSelect.value = getSavedTheme();
+    themeSelect.addEventListener('change', (e) => {
+      applyTheme(e.target.value);
+    });
+    themeRow.appendChild(themeSelect);
+    footer.appendChild(themeRow);
 
     const versionRow = document.createElement('div');
     versionRow.className = 'version-row';
@@ -718,7 +764,8 @@
     toast,
     confirmModal,
     setNavBadge,
-    syncAdminBadges
+    syncAdminBadges,
+    applyTheme
   };
 
   function checkAppVersionRefresh() {

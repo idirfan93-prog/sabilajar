@@ -1024,6 +1024,63 @@
   background: #fff7ed;
 }
 
+.theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-color);
+  color: var(--brand-navy);
+}
+
+.theme-row .lucide {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.theme-select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 0;
+  outline: none;
+  cursor: pointer;
+}
+
+[data-theme="frosted-light"] .sidebar,
+[data-theme="frosted-light"] .topbar,
+[data-theme="frosted-light"] .bottom-nav {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="frosted-light"] .sabilajar-modal-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+[data-theme="frosted-light"] .sabilajar-modal-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="frosted-light"] .version-row,
+[data-theme="frosted-light"] .theme-row {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(226, 232, 240, 0.9);
+}
+
 @media (max-width: 960px) {
   .grid-kpi {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -30,6 +30,16 @@
   --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
+[data-theme="frosted-light"] {
+  --bg-canvas: linear-gradient(135deg, #e8f4fc 0%, #f4f7fb 45%, #f5edf5 100%);
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --border-color: rgba(255, 255, 255, 0.85);
+  --shadow-sm: 0 4px 16px rgba(5, 88, 138, 0.06);
+  --shadow-md: 0 12px 32px rgba(5, 88, 138, 0.12);
+  --radius-md: 16px;
+  --radius-lg: 20px;
+}
+
 *,
 *::before,
 *::after {
@@ -44,7 +54,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-canvas);
+  background: var(--bg-canvas);
+  background-attachment: fixed;
   color: var(--text-main);
   font-family: var(--font-sans);
   font-size: 15px;
