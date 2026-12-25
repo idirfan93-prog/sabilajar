@@ -203,10 +203,10 @@ document.addEventListener('alpine:init', () => {
 
     escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     },
 
     cetakPdf() {
@@ -256,26 +256,28 @@ document.addEventListener('alpine:init', () => {
     kirimWa() {
       if (!this.selectedItem) return;
       const item = this.selectedItem;
-      const kuat = this.kekuatanList.length > 0 ? this.kekuatanList.map((k) => `- ${k}`).join('\n') : '- (Belum ada indikator di atas 75%)';
-      const lemah = this.kelemahanList.length > 0 ? this.kelemahanList.map((w) => `- ${w}`).join('\n') : '- Semua indikator sudah tuntas dasar';
       const catatan = (this.catatanDraft || item.Catatan_Tentor || '').trim();
-      const linkPdf = item.Link_Laporan_CBT ? `\n\nLaporan PDF Lengkap:\n${item.Link_Laporan_CBT}` : '';
+      const bagianCatatan = catatan ? `\n*Catatan Tentor:*\n${catatan}\n` : '';
+      const linkRaporOnline = item.Public_Key
+        ? `https://sabilajar.pages.dev/rapor/?id=${encodeURIComponent(item.ID_Sync)}&key=${encodeURIComponent(item.Public_Key)}`
+        : (item.Link_Laporan_CBT || '');
+      const bagianPdf = linkRaporOnline
+        ? `Untuk melihat dan menyimpan laporan lengkap (PDF) ke HP, silakan buka tautan berikut:\n${linkRaporOnline}`
+        : `Untuk rincian capaian kompetensi dan evaluasi lengkapnya, silakan lihat pada *dokumen PDF* yang kami lampirkan bersama pesan ini.`;
 
       const pesan = [
-        `*LAPORAN TRYOUT TKA — SABILAJAR*`,
-        `Nama: *${item.Nama_Siswa}*`,
-        `NISN/Username: ${item.NISN_Username || '-'}`,
-        `Paket: ${item.Paket_Ujian || '-'}`,
-        `Skor Akademik: *${item.Skor_Akademik}/100* (Benar: ${item.Benar} | Salah: ${item.Salah})`,
+        `Assalamu'alaikum / Salam hangat Bapak/Ibu Orang Tua/Wali dari *${item.Nama_Siswa}*,`,
         ``,
-        `*Kekuatan Utama:*`,
-        kuat,
+        `Berikut kami sampaikan ringkasan hasil Tryout TKA ananda di *SABILAJAR*:`,
+        `• Paket: ${item.Paket_Ujian || '-'}`,
+        `• Skor Akademik: *${item.Skor_Akademik}/100* (Benar: ${item.Benar} | Salah: ${item.Salah})`,
+        bagianCatatan,
+        bagianPdf,
         ``,
-        `*Perlu Ditingkatkan:*`,
-        lemah,
-        catatan ? `\n*Catatan Tentor:*\n${catatan}` : '',
-        linkPdf
-      ].filter(Boolean).join('\n');
+        `Terima kasih atas perhatian dan kerja sama Bapak/Ibu.`,
+        `Salam hangat,`,
+        `*Tim SABILAJAR*`
+      ].join('\n');
 
       window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, '_blank', 'noopener,noreferrer');
     },
