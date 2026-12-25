@@ -6,6 +6,10 @@ document.addEventListener('alpine:init', () => {
     showMateriForm: false,
     showKuisForm: false,
     filterKelas: '',
+    filterMapel: '',
+    filterStatus: '',
+    searchQuery: '',
+    uploadingIdx: -1,
     errorMessage: '',
     toastMessage: '',
     toastTimer: null,
@@ -54,8 +58,17 @@ document.addEventListener('alpine:init', () => {
     },
 
     get filteredMateri() {
-      if (!this.filterKelas) return this.materiList;
-      return this.materiList.filter((m) => String(m.ID_Kelas) === String(this.filterKelas));
+      const q = this.searchQuery.trim().toLowerCase();
+      return this.materiList.filter((m) => {
+        if (this.filterKelas && String(m.ID_Kelas) !== String(this.filterKelas)) return false;
+        if (this.filterMapel && String(m.Mapel) !== this.filterMapel) return false;
+        if (this.filterStatus && String(m.Status) !== this.filterStatus) return false;
+        if (q) {
+          const hay = (String(m.Judul_Materi || '') + ' ' + String(m.Bab_Topik || '')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
     },
 
     getNamaKelas(idKelas) {
@@ -111,7 +124,29 @@ document.addEventListener('alpine:init', () => {
         return;
       }
       this.showMateriForm = false;
-      this.showToast(res.message || 'Materi tersimpan.');
+      this.showToast(res.message || 'Materi tersimpan.', 'success');
+      this.loadAll();
+    },
+
+    async deleteMateri(m) {
+      if (!m || !m.ID_Materi) return;
+      const ok = window.SabilajarUI && window.SabilajarUI.confirmModal
+        ? await window.SabilajarUI.confirmModal({
+            title: 'Hapus Materi?',
+            message: 'Materi "' + m.Judul_Materi + '" beserta seluruh soal kuis dan progres siswa terkait akan dihapus permanen.',
+            confirmText: 'Ya, Hapus',
+            danger: true
+          })
+        : true;
+      if (!ok) return;
+
+      const res = await window.SabilajarApi.call('lms.delete', { ID_Materi: m.ID_Materi });
+      if (!res.success) {
+        this.errorMessage = res.message || 'Gagal menghapus materi.';
+        this.showToast(this.errorMessage, 'error');
+        return;
+      }
+      this.showToast(res.message || 'Materi dihapus.', 'success');
       this.loadAll();
     },
 
@@ -143,12 +178,71 @@ document.addEventListener('alpine:init', () => {
     },
 
     addSoal() {
-      if (this.kuisItems.length >= 10) return;
       this.kuisItems.push(this.emptySoal());
     },
 
-    removeSoal(idx) {
+    async removeSoal(idx) {
+      const ok = window.SabilajarUI && window.SabilajarUI.confirmModal
+        ? await window.SabilajarUI.confirmModal({
+            title: 'Hapus Soal?',
+            message: 'Soal nomor ' + (idx + 1) + ' akan dihapus dari daftar.',
+            confirmText: 'Ya, Hapus',
+            danger: true
+          })
+        : true;
+      if (!ok) return;
       this.kuisItems.splice(idx, 1);
+    },
+
+    compressImage(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              base64: dataUrl,
+              mimeType: 'image/jpeg',
+              fileName: 'soal-' + Date.now() + '.jpg'
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    },
+
+    async uploadSoalImage(event, idx) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      this.uploadingIdx = idx;
+      this.errorMessage = '';
+      try {
+        const compressed = await this.compressImage(file, 960, 0.78);
+        const res = await window.SabilajarApi.call('kuis.uploadImage', compressed);
+        if (!res.success || !res.data || !res.data.url) {
+          this.errorMessage = res.message || 'Gagal mengunggah gambar.';
+          this.showToast(this.errorMessage, 'error');
+        } else {
+          this.kuisItems[idx].Gambar_URL = res.data.url;
+          this.showToast('Gambar berhasil diunggah.', 'success');
+        }
+      } catch (err) {
+        this.errorMessage = err.message || 'Gagal memproses gambar.';
+        this.showToast(this.errorMessage, 'error');
+      } finally {
+        this.uploadingIdx = -1;
+        event.target.value = '';
+      }
     },
 
     async submitKuis() {
@@ -165,10 +259,15 @@ document.addEventListener('alpine:init', () => {
         return;
       }
       this.showKuisForm = false;
-      this.showToast(res.message || 'Soal kuis tersimpan.');
+      this.showToast(res.message || 'Soal kuis tersimpan.', 'success');
+      this.loadAll();
     },
 
-    showToast(msg) {
+    showToast(msg, type) {
+      if (window.SabilajarUI && typeof window.SabilajarUI.toast === 'function') {
+        window.SabilajarUI.toast(msg, type || 'info');
+        return;
+      }
       this.toastMessage = msg;
       clearTimeout(this.toastTimer);
       this.toastTimer = setTimeout(() => {
