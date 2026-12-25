@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SABILAJAR — Bimbingan Belajar & Tryout TKA SD</title>
   <meta name="description" content="Pendampingan belajar Matematika, Bahasa Indonesia, dan persiapan TKA SD dengan laporan capaian yang jelas untuk orang tua.">
+  <link rel="icon" type="image/png" href="/assets/img/logo-sabilajar.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,24 +18,25 @@
         extend: {
           colors: {
             brand: {
-              navy: '#0B4A7D',
-              blue: '#0284C7',
-              sky: '#E6F4FE',
-              skyDark: '#0090D4',
-              cream: '#F4F8FB',
-              sand: '#EAF2F8',
-              line: '#DCE7F0',
-              amber: '#F59E0B',
-              amberSoft: '#FEF3C7',
-              coral: '#E11D63',
-              coralSoft: '#FCE7F3',
-              sage: '#15803D',
-              sageSoft: '#DCFCE7'
+              navy: '#05588a',
+              navyDark: '#033d61',
+              sky: '#00a6e3',
+              skySoft: '#e6f6fc',
+              magenta: '#f0186b',
+              magentaSoft: '#fde8f0',
+              canvas: '#f4f7fb',
+              surface: '#ffffff',
+              line: '#e2e8f0',
+              ink: '#1e293b',
+              muted: '#64748b',
+              success: '#10b981',
+              successSoft: '#ecfdf5',
+              warning: '#f59e0b',
+              warningSoft: '#fffbeb'
             }
           },
           fontFamily: {
-            serif: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace']
           }
         }
@@ -43,24 +45,25 @@
   </script>
 
   <link rel="stylesheet" href="assets/css/landing.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
   <script src="https://unpkg.com/lucide@latest" defer></script>
 </head>
-<body class="bg-brand-cream text-brand-navy font-sans antialiased selection:bg-brand-sky selection:text-brand-navy">
+<body class="bg-brand-canvas text-brand-ink font-sans antialiased selection:bg-brand-skySoft selection:text-brand-navy">
 
   <!-- Top Navigation (Sticky, Mobile-First) -->
-  <header class="sticky top-0 z-40 bg-brand-cream/95 backdrop-blur-md border-b border-brand-line">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-line">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="#beranda" class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-brand-navy text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="book-open" class="w-5 h-5 stroke-[1.75]"></i>
-        </div>
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR" class="w-9 h-9 rounded-full object-contain bg-white border border-brand-line p-0.5 shrink-0">
         <div class="leading-tight">
           <span class="block font-extrabold text-[15px] tracking-tight text-brand-navy">SABILAJAR</span>
-          <span class="block text-[11px] font-medium text-slate-500">Bimbel & TKA SD</span>
+          <span class="block text-[11px] font-medium text-brand-muted">Bimbingan Belajar</span>
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-brand-muted">
         <a href="#program" class="hover:text-brand-navy transition-colors">Program</a>
         <a href="#rapor" class="hover:text-brand-navy transition-colors">Rapor TKA</a>
         <a href="#keunggulan" class="hover:text-brand-navy transition-colors">Cara Belajar</a>
@@ -68,114 +71,113 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <a href="/login" class="hidden sm:inline-flex items-center justify-center h-10 px-4 rounded-full border border-brand-line text-sm font-semibold text-brand-navy hover:bg-brand-sand transition-colors">
+        <a href="/login" data-auth-link class="hidden sm:inline-flex items-center justify-center h-10 px-4 rounded-xl border border-brand-line bg-white text-sm font-bold text-brand-navy hover:bg-brand-skySoft transition-colors">
           Masuk
         </a>
-        <button type="button" data-open-daftar class="inline-flex items-center justify-center h-10 px-4 sm:px-5 rounded-full bg-brand-navy text-white text-sm font-semibold hover:bg-brand-blue active:scale-[0.98] transition-all">
+        <button type="button" data-open-daftar class="inline-flex items-center justify-center h-10 px-4 sm:px-5 rounded-xl bg-brand-magenta text-white text-sm font-bold hover:brightness-95 active:scale-[0.98] transition-all shadow-sm">
           Daftar Kelas
         </button>
-        <button type="button" id="btnMenuMobile" aria-label="Buka menu" class="md:hidden w-10 h-10 rounded-full border border-brand-line flex items-center justify-center text-brand-navy hover:bg-brand-sand transition-colors">
+        <button type="button" id="btnMenuMobile" aria-label="Buka menu" class="md:hidden w-10 h-10 rounded-xl border border-brand-line flex items-center justify-center text-brand-navy hover:bg-brand-skySoft transition-colors">
           <i data-lucide="menu" class="w-5 h-5 stroke-[1.75]"></i>
         </button>
       </div>
     </div>
 
     <!-- Mobile Menu Drawer -->
-    <div id="mobileNav" class="hidden md:hidden border-t border-brand-line bg-brand-cream px-4 py-4 space-y-1">
-      <a href="#program" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-medium text-brand-navy hover:bg-brand-sand">Program Belajar</a>
-      <a href="#rapor" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-medium text-brand-navy hover:bg-brand-sand">Contoh Rapor TKA</a>
-      <a href="#keunggulan" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-medium text-brand-navy hover:bg-brand-sand">Cara Belajar</a>
-      <a href="#faq" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-medium text-brand-navy hover:bg-brand-sand">Tanya Jawab</a>
+    <div id="mobileNav" class="hidden md:hidden border-t border-brand-line bg-white px-4 py-4 space-y-1">
+      <a href="#program" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-semibold text-brand-ink hover:bg-brand-skySoft">Program Belajar</a>
+      <a href="#rapor" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-semibold text-brand-ink hover:bg-brand-skySoft">Contoh Rapor TKA</a>
+      <a href="#keunggulan" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-semibold text-brand-ink hover:bg-brand-skySoft">Cara Belajar</a>
+      <a href="#faq" class="mobile-nav-link block py-2.5 px-3 rounded-xl text-sm font-semibold text-brand-ink hover:bg-brand-skySoft">Tanya Jawab</a>
       <div class="pt-2 border-t border-brand-line mt-2">
-        <a href="/login" class="block py-2.5 px-3 rounded-xl text-sm font-semibold text-brand-blue hover:bg-brand-sky/60">Masuk ke Portal Siswa</a>
+        <a href="/login" data-auth-link class="block py-2.5 px-3 rounded-xl text-sm font-bold text-brand-navy hover:bg-brand-skySoft">Masuk ke Portal Siswa</a>
       </div>
     </div>
   </header>
 
   <main id="beranda">
-    <!-- Hero Section (Adaptasi Edukids + Teachable Mobile) -->
-    <section class="relative overflow-hidden pt-10 pb-12 sm:pt-16 sm:pb-16">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-10 pb-12 sm:pt-14 sm:pb-16">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="max-w-2xl mx-auto text-center">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-sky text-brand-navy border border-sky-200 text-xs font-semibold mb-5">
-            <i data-lucide="calendar-check" class="w-3.5 h-3.5 stroke-[2] text-brand-blue"></i>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-skySoft text-brand-navy border border-sky-200 text-xs font-bold mb-5">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5 stroke-[2] text-brand-sky"></i>
             Pendaftaran Kelas & Tryout TKA Dibuka
           </span>
 
           <h1 class="font-extrabold text-[34px] leading-[1.15] sm:text-5xl lg:text-[54px] text-brand-navy tracking-tight">
-            Pendampingan belajar SD yang <span class="text-brand-blue">tenang</span> dan terarah
+            Pendampingan belajar SD yang <span class="text-brand-sky">tenang</span> dan terarah
           </h1>
 
-          <p class="mt-4 sm:mt-5 text-[15px] sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto">
+          <p class="mt-4 sm:mt-5 text-[15px] sm:text-lg text-brand-muted leading-relaxed max-w-xl mx-auto">
             Bapak/Ibu bisa memantau perkembangan Matematika, Bahasa Indonesia, dan hasil Tryout TKA ananda lewat laporan yang mudah dibaca langsung dari HP.
           </p>
 
-          <!-- Mobile-First Stacked CTA -->
           <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md mx-auto">
-            <button type="button" data-open-daftar class="min-h-[48px] px-7 rounded-full bg-brand-coral text-white font-semibold text-[15px] hover:bg-pink-700 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm">
+            <button type="button" data-open-daftar class="min-h-[48px] px-7 rounded-xl bg-brand-magenta text-white font-bold text-[15px] hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm">
               <span>Daftar Sekarang</span>
               <i data-lucide="arrow-up-right" class="w-4 h-4 stroke-[2]"></i>
             </button>
-            <a href="#rapor" class="min-h-[48px] px-7 rounded-full bg-white border border-brand-line text-brand-navy font-semibold text-[15px] hover:bg-brand-sand active:scale-[0.98] transition-all inline-flex items-center justify-center">
+            <a href="#rapor" class="min-h-[48px] px-7 rounded-xl bg-white border border-brand-line text-brand-navy font-bold text-[15px] hover:bg-brand-skySoft active:scale-[0.98] transition-all inline-flex items-center justify-center">
               Lihat Contoh Rapor
             </a>
           </div>
 
-          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600">
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-brand-muted">
             <span class="inline-flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-sage stroke-[2]"></i>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-success stroke-[2]"></i>
               Rapor dikirim ke WhatsApp
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-sage stroke-[2]"></i>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-success stroke-[2]"></i>
               Tryout berbasis CBT
             </span>
           </div>
         </div>
 
-        <!-- Visual Duo (Adaptasi Edukids Organic Rounded Photo Frames) -->
+        <!-- Visual Trio -->
         <div class="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-stretch max-w-5xl mx-auto">
-          <div class="sm:col-span-4 rounded-[28px] overflow-hidden img-fallback-sage border border-brand-line h-56 sm:h-64 relative">
+          <div class="sm:col-span-4 rounded-[18px] overflow-hidden img-fallback-sky border border-brand-line h-56 sm:h-64 relative shadow-sabilajar-sm">
             <img data-asset="heroLeft" alt="Siswa SD belajar dengan ceria di Sabilajar" class="w-full h-full object-cover" onerror="this.style.display='none'">
-            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm rounded-2xl p-3 border border-brand-line/80 shadow-sm">
+            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm rounded-xl p-3 border border-brand-line shadow-sm">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-brand-sageSoft text-brand-sage flex items-center justify-center shrink-0">
+                <div class="w-8 h-8 rounded-full bg-brand-successSoft text-brand-success flex items-center justify-center shrink-0">
                   <i data-lucide="smile" class="w-4 h-4 stroke-[2]"></i>
                 </div>
                 <div class="min-w-0">
                   <p class="text-xs font-bold text-brand-navy truncate">Suasana Kelas Ramah</p>
-                  <p class="text-[11px] text-slate-500 truncate">Kelompok kecil agar lebih fokus</p>
+                  <p class="text-[11px] text-brand-muted truncate">Kelompok kecil agar lebih fokus</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="sm:col-span-4 rounded-[28px] overflow-hidden bg-sabilajar-hero text-white p-6 flex flex-col justify-between h-full min-h-[220px] shadow-sm">
+          <div class="sm:col-span-4 rounded-[18px] overflow-hidden bg-sabilajar-hero text-white p-6 flex flex-col justify-between h-full min-h-[220px] shadow-sabilajar-md">
             <div>
-              <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center mb-4">
-                <i data-lucide="file-bar-chart-2" class="w-5 h-5 text-sky-100 stroke-[1.75]"></i>
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center mb-4">
+                <i data-lucide="file-bar-chart-2" class="w-5 h-5 text-white stroke-[1.75]"></i>
               </div>
-              <h2 class="font-bold text-2xl leading-snug tracking-tight">Setiap ujian punya arah tindak lanjut</h2>
-              <p class="mt-2 text-xs text-slate-200 leading-relaxed">
+              <h2 class="font-extrabold text-2xl leading-snug tracking-tight">Setiap ujian punya arah tindak lanjut</h2>
+              <p class="mt-2 text-xs text-sky-50 leading-relaxed">
                 Bukan sekadar angka nilai, tapi rangkuman materi yang sudah dikuasai dan yang perlu diulang bersama.
               </p>
             </div>
-            <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-2">
-              <span class="text-xs text-slate-300">Format laporan</span>
-              <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-amber-300">1 Halaman A4</span>
+            <div class="mt-5 pt-4 border-t border-white/20 flex items-center justify-between gap-2">
+              <span class="text-xs text-sky-100 font-medium">Format laporan</span>
+              <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-white">1 Halaman A4</span>
             </div>
           </div>
 
-          <div class="sm:col-span-4 rounded-[28px] overflow-hidden img-fallback-amber border border-brand-line h-56 sm:h-64 relative">
+          <div class="sm:col-span-4 rounded-[18px] overflow-hidden img-fallback-magenta border border-brand-line h-56 sm:h-64 relative shadow-sabilajar-sm">
             <img data-asset="heroRight" alt="Pendampingan belajar Matematika dan Bahasa Indonesia" class="w-full h-full object-cover" onerror="this.style.display='none'">
-            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm rounded-2xl p-3 border border-brand-line/80 shadow-sm">
+            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm rounded-xl p-3 border border-brand-line shadow-sm">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-brand-sky text-brand-blue flex items-center justify-center shrink-0">
+                <div class="w-8 h-8 rounded-full bg-brand-skySoft text-brand-navy flex items-center justify-center shrink-0">
                   <i data-lucide="laptop" class="w-4 h-4 stroke-[2]"></i>
                 </div>
                 <div class="min-w-0">
                   <p class="text-xs font-bold text-brand-navy truncate">Latihan CBT Terjadwal</p>
-                  <p class="text-[11px] text-slate-500 truncate">Terbiasa dengan pola soal TKA</p>
+                  <p class="text-[11px] text-brand-muted truncate">Terbiasa dengan pola soal TKA</p>
                 </div>
               </div>
             </div>
@@ -184,252 +186,248 @@
       </div>
     </section>
 
-    <!-- Stat Strip (Adaptasi Edukids Dark Bar + Teachable Numbers) -->
+    <!-- Stat Strip -->
     <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
-      <div class="bg-brand-navy text-white rounded-[28px] p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
+      <div class="bg-brand-navy text-white rounded-[18px] p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 divide-y sm:divide-y-0 sm:divide-x divide-white/15 shadow-sabilajar-md">
         <div class="flex items-start gap-4">
-          <div class="w-11 h-11 rounded-2xl bg-brand-coral flex items-center justify-center shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-brand-magenta flex items-center justify-center shrink-0">
             <i data-lucide="target" class="w-5 h-5 text-white stroke-[1.75]"></i>
           </div>
           <div>
             <p class="font-mono text-2xl sm:text-3xl font-semibold tabular-nums">16</p>
-            <p class="text-xs sm:text-sm text-slate-200 mt-0.5 leading-snug">Indikator kompetensi Matematika & Bahasa Indonesia yang dipetakan.</p>
+            <p class="text-xs sm:text-sm text-sky-100 mt-0.5 leading-snug">Indikator kompetensi Matematika & Bahasa Indonesia yang dipetakan.</p>
           </div>
         </div>
 
         <div class="pt-6 sm:pt-0 sm:pl-8 flex items-start gap-4">
-          <div class="w-11 h-11 rounded-2xl bg-brand-amber text-brand-navy flex items-center justify-center shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-brand-sky text-white flex items-center justify-center shrink-0">
             <i data-lucide="file-text" class="w-5 h-5 stroke-[1.75]"></i>
           </div>
           <div>
             <p class="font-mono text-2xl sm:text-3xl font-semibold tabular-nums">PDF</p>
-            <p class="text-xs sm:text-sm text-slate-200 mt-0.5 leading-snug">Tautan rapor online siap diunduh ke HP orang tua tanpa ribet login.</p>
+            <p class="text-xs sm:text-sm text-sky-100 mt-0.5 leading-snug">Tautan rapor online siap diunduh ke HP orang tua tanpa ribet login.</p>
           </div>
         </div>
 
         <div class="pt-6 sm:pt-0 sm:pl-8 flex items-start gap-4">
-          <div class="w-11 h-11 rounded-2xl bg-brand-skyDark flex items-center justify-center shrink-0">
-            <i data-lucide="message-circle" class="w-5 h-5 text-white stroke-[1.75]"></i>
+          <div class="w-11 h-11 rounded-xl bg-brand-success text-white flex items-center justify-center shrink-0">
+            <i data-lucide="message-circle" class="w-5 h-5 stroke-[1.75]"></i>
           </div>
           <div>
             <p class="font-mono text-2xl sm:text-3xl font-semibold tabular-nums">1–1</p>
-            <p class="text-xs sm:text-sm text-slate-200 mt-0.5 leading-snug">Catatan tentor personal untuk tiap anak di setiap selesai tryout.</p>
+            <p class="text-xs sm:text-sm text-sky-100 mt-0.5 leading-snug">Catatan tentor personal untuk tiap anak di setiap selesai tryout.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Chips Masalah yang Diselesaikan (Adaptasi Eduphoria Mobile) -->
+    <!-- Chips Masalah yang Diselesaikan -->
     <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
       <div class="text-center max-w-xl mx-auto mb-8">
-        <h2 class="font-serif text-3xl sm:text-4xl text-brand-navy tracking-tight">Hal yang sering dikhawatirkan orang tua</h2>
-        <p class="mt-2 text-sm sm:text-[15px] text-slate-600">Kami merancang alur belajar untuk menjawab kebutuhan sehari-hari di rumah.</p>
+        <h2 class="font-extrabold text-2xl sm:text-3xl text-brand-navy tracking-tight">Hal yang sering dikhawatirkan orang tua</h2>
+        <p class="mt-2 text-sm sm:text-[15px] text-brand-muted">Kami merancang alur belajar untuk menjawab kebutuhan sehari-hari di rumah.</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div class="bg-brand-sand/80 border border-brand-line rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-sm font-semibold text-brand-navy">Bingung mulai belajar dari bab mana</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-blue shrink-0"></i>
+        <div class="bg-white border border-brand-line rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sabilajar-sm">
+          <span class="text-sm font-semibold text-brand-ink">Bingung mulai belajar dari bab mana</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-sky shrink-0"></i>
         </div>
-        <div class="bg-brand-sand/80 border border-brand-line rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-sm font-semibold text-brand-navy">Anak belum terbiasa soal cerita panjang</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-blue shrink-0"></i>
+        <div class="bg-white border border-brand-line rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sabilajar-sm">
+          <span class="text-sm font-semibold text-brand-ink">Anak belum terbiasa soal cerita panjang</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-sky shrink-0"></i>
         </div>
-        <div class="bg-brand-sand/80 border border-brand-line rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-sm font-semibold text-brand-navy">Kurang tahu bagian yang masih lemah</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-blue shrink-0"></i>
+        <div class="bg-white border border-brand-line rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sabilajar-sm">
+          <span class="text-sm font-semibold text-brand-ink">Kurang tahu bagian yang masih lemah</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-sky shrink-0"></i>
         </div>
-        <div class="bg-brand-sand/80 border border-brand-line rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-sm font-semibold text-brand-navy">Nilai ujian cuma angka tanpa penjelasan</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-blue shrink-0"></i>
+        <div class="bg-white border border-brand-line rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sabilajar-sm">
+          <span class="text-sm font-semibold text-brand-ink">Nilai ujian cuma angka tanpa penjelasan</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-sky shrink-0"></i>
         </div>
-        <div class="bg-brand-sand/80 border border-brand-line rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-sm font-semibold text-brand-navy">Jadwal les bentrok kegiatan keluarga</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-blue shrink-0"></i>
+        <div class="bg-white border border-brand-line rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sabilajar-sm">
+          <span class="text-sm font-semibold text-brand-ink">Jadwal les bentrok kegiatan keluarga</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-sky shrink-0"></i>
         </div>
-        <div class="bg-brand-sand/80 border border-brand-line rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-sm font-semibold text-brand-navy">Butuh laporan progres yang mudah dibaca</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-blue shrink-0"></i>
+        <div class="bg-white border border-brand-line rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sabilajar-sm">
+          <span class="text-sm font-semibold text-brand-ink">Butuh laporan progres yang mudah dibaca</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-brand-sky shrink-0"></i>
         </div>
       </div>
     </section>
 
-    <!-- Program Belajar (Adaptasi Edukids 3-Card Colorful + Teachable Cards) -->
+    <!-- Program Belajar -->
     <section id="program" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-20">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div class="max-w-lg">
-          <h2 class="font-serif text-3xl sm:text-4xl text-brand-navy tracking-tight">Program belajar SABILAJAR</h2>
-          <p class="mt-2 text-sm sm:text-[15px] text-slate-600">Pilih pendampingan yang paling sesuai dengan kebutuhan belajar ananda saat ini.</p>
+          <h2 class="font-extrabold text-2xl sm:text-3xl text-brand-navy tracking-tight">Program belajar SABILAJAR</h2>
+          <p class="mt-2 text-sm sm:text-[15px] text-brand-muted">Pilih pendampingan yang paling sesuai dengan kebutuhan belajar ananda saat ini.</p>
         </div>
-        <button type="button" data-open-daftar class="self-start sm:self-auto inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white border border-brand-line text-sm font-semibold text-brand-navy hover:bg-brand-sand transition-colors">
+        <button type="button" data-open-daftar class="self-start sm:self-auto inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white border border-brand-line text-sm font-bold text-brand-navy hover:bg-brand-skySoft transition-colors">
           Konsultasi Kelas
           <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
         </button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- Card 1 -->
-        <article class="rounded-[24px] bg-brand-navy text-white p-6 flex flex-col justify-between h-full">
+        <article class="rounded-[18px] bg-brand-navy text-white p-6 flex flex-col justify-between h-full shadow-sabilajar-md">
           <div>
-            <div class="w-11 h-11 rounded-2xl bg-brand-coral/20 border border-brand-coral/30 flex items-center justify-center mb-5">
-              <i data-lucide="calculator" class="w-5 h-5 text-amber-300 stroke-[1.75]"></i>
+            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mb-5">
+              <i data-lucide="calculator" class="w-5 h-5 text-white stroke-[1.75]"></i>
             </div>
-            <h3 class="text-xl font-bold tracking-tight">Matematika TKA</h3>
-            <p class="mt-2 text-sm text-slate-200 leading-relaxed">
+            <h3 class="text-xl font-extrabold tracking-tight">Matematika TKA</h3>
+            <p class="mt-2 text-sm text-sky-100 leading-relaxed">
               Latihan bilangan, pecahan, KPK-FPB, geometri, dan membaca diagram secara bertahap lewat soal kontekstual.
             </p>
           </div>
           <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs">
-            <span class="text-slate-300">8 indikator kompetensi</span>
-            <span class="font-semibold text-amber-300">Kelas 5–6 SD</span>
+            <span class="text-sky-100">8 indikator kompetensi</span>
+            <span class="font-bold text-white">Kelas 5–6 SD</span>
           </div>
         </article>
 
-        <!-- Card 2 (Warm Highlight - Adaptasi Eduphoria Middle Card) -->
-        <article class="rounded-[24px] bg-brand-coral text-white p-6 flex flex-col justify-between h-full shadow-sm">
+        <article class="rounded-[18px] bg-brand-magenta text-white p-6 flex flex-col justify-between h-full shadow-sabilajar-md">
           <div>
-            <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center mb-5">
+            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mb-5">
               <i data-lucide="book-open-check" class="w-5 h-5 text-white stroke-[1.75]"></i>
             </div>
-            <h3 class="text-xl font-bold tracking-tight">Bahasa Indonesia TKA</h3>
-            <p class="mt-2 text-sm text-orange-50 leading-relaxed">
+            <h3 class="text-xl font-extrabold tracking-tight">Bahasa Indonesia TKA</h3>
+            <p class="mt-2 text-sm text-pink-50 leading-relaxed">
               Membiasakan anak memahami bacaan panjang, menyimpulkan amanat, menilai ilustrasi, dan mengenali makna ungkapan.
             </p>
           </div>
           <div class="mt-6 pt-4 border-t border-white/25 flex items-center justify-between text-xs">
-            <span class="text-orange-100">8 indikator kompetensi</span>
-            <span class="font-semibold text-white">Kelas 5–6 SD</span>
+            <span class="text-pink-100">8 indikator kompetensi</span>
+            <span class="font-bold text-white">Kelas 5–6 SD</span>
           </div>
         </article>
 
-        <!-- Card 3 -->
-        <article class="rounded-[24px] bg-brand-blue text-white p-6 flex flex-col justify-between h-full">
+        <article class="rounded-[18px] bg-brand-sky text-white p-6 flex flex-col justify-between h-full shadow-sabilajar-md">
           <div>
-            <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center mb-5">
-              <i data-lucide="monitor-check" class="w-5 h-5 text-sky-200 stroke-[1.75]"></i>
+            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mb-5">
+              <i data-lucide="monitor-check" class="w-5 h-5 text-white stroke-[1.75]"></i>
             </div>
-            <h3 class="text-xl font-bold tracking-tight">Tryout CBT & Rapor</h3>
-            <p class="mt-2 text-sm text-sky-100 leading-relaxed">
+            <h3 class="text-xl font-extrabold tracking-tight">Tryout CBT & Rapor</h3>
+            <p class="mt-2 text-sm text-sky-50 leading-relaxed">
               Simulasi ujian digital dengan pembahasan hasil per indikator dan laporan evaluasi yang langsung dikirim ke orang tua.
             </p>
           </div>
-          <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs">
-            <span class="text-sky-200">Rapor PDF siap simpan</span>
-            <span class="font-semibold text-white">Terjadwal</span>
+          <div class="mt-6 pt-4 border-t border-white/25 flex items-center justify-between text-xs">
+            <span class="text-sky-100">Rapor PDF siap simpan</span>
+            <span class="font-bold text-white">Terjadwal</span>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Preview Rapor TKA Digital (Adaptasi Teachable Mockup Showcase) -->
+    <!-- Preview Rapor TKA Digital -->
     <section id="rapor" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-20">
-      <div class="bg-white border border-brand-line rounded-[28px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="bg-white border border-brand-line rounded-[18px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sabilajar-sm">
         <div class="lg:col-span-5">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-sky text-brand-blue text-xs font-semibold mb-4">
-            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-skySoft text-brand-navy text-xs font-bold mb-4">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-brand-sky"></i>
             Tampilan Orang Tua
           </span>
-          <h2 class="font-serif text-3xl sm:text-4xl text-brand-navy tracking-tight leading-tight">
+          <h2 class="font-extrabold text-2xl sm:text-3xl text-brand-navy tracking-tight leading-tight">
             Rapor rapi yang langsung masuk ke WhatsApp
           </h2>
-          <p class="mt-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+          <p class="mt-3 text-sm sm:text-[15px] text-brand-muted leading-relaxed">
             Setiap selesai Tryout TKA, Bapak/Ibu menerima tautan laporan pribadi. Cukup tekan sekali untuk melihat materi mana yang sudah kuat dan mana yang masih perlu ditemani belajar di rumah.
           </p>
-          <ul class="mt-5 space-y-2.5 text-sm text-slate-700">
+          <ul class="mt-5 space-y-2.5 text-sm text-brand-ink">
             <li class="flex items-start gap-2.5">
-              <i data-lucide="check" class="w-4 h-4 text-brand-sage shrink-0 mt-0.5 stroke-[2.25]"></i>
+              <i data-lucide="check" class="w-4 h-4 text-brand-success shrink-0 mt-0.5 stroke-[2.25]"></i>
               <span>Persentase capaian dihitung per elemen materi.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <i data-lucide="check" class="w-4 h-4 text-brand-sage shrink-0 mt-0.5 stroke-[2.25]"></i>
+              <i data-lucide="check" class="w-4 h-4 text-brand-success shrink-0 mt-0.5 stroke-[2.25]"></i>
               <span>Bisa diunduh menjadi file PDF 1 halaman A4.</span>
             </li>
           </ul>
-          <button type="button" data-open-daftar class="mt-6 min-h-[44px] px-6 rounded-full bg-brand-navy text-white text-sm font-semibold hover:bg-brand-blue active:scale-[0.98] transition-all inline-flex items-center gap-2">
+          <button type="button" data-open-daftar class="mt-6 min-h-[44px] px-6 rounded-xl bg-brand-navy text-white text-sm font-bold hover:bg-brand-navyDark active:scale-[0.98] transition-all inline-flex items-center gap-2">
             <span>Daftarkan Ananda</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <!-- Clean UI Mockup Rapor -->
-        <div class="lg:col-span-7 bg-brand-cream border border-brand-line rounded-2xl p-4 sm:p-5">
+        <div class="lg:col-span-7 bg-brand-canvas border border-brand-line rounded-2xl p-4 sm:p-5">
           <div class="bg-white border border-brand-line rounded-xl p-4 sm:p-5 shadow-sm">
             <div class="flex items-start justify-between gap-3 pb-3 border-b border-brand-line">
               <div class="min-w-0">
-                <p class="text-[11px] font-bold tracking-wider uppercase text-slate-500">Contoh Laporan Rapor</p>
-                <p class="text-base font-bold text-brand-navy truncate mt-0.5">Tryout TKA 1 — Bahasa Indonesia</p>
+                <p class="text-[11px] font-bold tracking-wider uppercase text-brand-muted">Contoh Laporan Rapor</p>
+                <p class="text-base font-extrabold text-brand-navy truncate mt-0.5">Tryout TKA 1 — Bahasa Indonesia</p>
               </div>
-              <span class="shrink-0 whitespace-nowrap font-mono text-sm font-semibold px-3 py-1 rounded-full bg-brand-sky text-brand-blue">
+              <span class="shrink-0 whitespace-nowrap font-mono text-sm font-semibold px-3 py-1 rounded-full bg-brand-skySoft text-brand-navy">
                 70 / 100
               </span>
             </div>
 
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="rounded-xl bg-brand-sageSoft/60 border border-green-200/70 p-3.5">
-                <p class="text-xs font-bold text-brand-sage mb-2.5">Kekuatan Utama</p>
+              <div class="rounded-xl bg-brand-successSoft border border-emerald-200 p-3.5">
+                <p class="text-xs font-bold text-emerald-700 mb-2.5">Kekuatan Utama</p>
                 <div class="space-y-2 text-xs">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-700 truncate">Makna ungkapan/idiom</span>
-                    <span class="font-mono font-semibold text-brand-sage shrink-0">100%</span>
+                    <span class="text-brand-ink truncate">Makna ungkapan/idiom</span>
+                    <span class="font-mono font-semibold text-emerald-700 shrink-0">100%</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-700 truncate">Kesesuaian judul & teks</span>
-                    <span class="font-mono font-semibold text-brand-sage shrink-0">89%</span>
+                    <span class="text-brand-ink truncate">Kesesuaian judul & teks</span>
+                    <span class="font-mono font-semibold text-emerald-700 shrink-0">89%</span>
                   </div>
                 </div>
               </div>
 
-              <div class="rounded-xl bg-brand-amberSoft/70 border border-amber-200/80 p-3.5">
+              <div class="rounded-xl bg-brand-warningSoft border border-amber-200 p-3.5">
                 <p class="text-xs font-bold text-amber-800 mb-2.5">Perlu Ditingkatkan</p>
                 <div class="space-y-2 text-xs">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-700 truncate">Menyusun ikhtisar teks</span>
+                    <span class="text-brand-ink truncate">Menyusun ikhtisar teks</span>
                     <span class="font-mono font-semibold text-amber-800 shrink-0">58.3%</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-700 truncate">Respons emosional fiksi</span>
+                    <span class="text-brand-ink truncate">Respons emosional fiksi</span>
                     <span class="font-mono font-semibold text-amber-800 shrink-0">50%</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-dashed border-brand-line text-xs text-slate-600 leading-relaxed">
-              <span class="font-semibold text-brand-navy">Catatan Tentor:</span> Ananda sudah teliti pada soal ungkapan. Pekan ini kita perbanyak latihan membaca cerita fiksi dan merangkum gagasan pokok.
+            <div class="mt-4 pt-3 border-t border-dashed border-brand-line text-xs text-brand-muted leading-relaxed">
+              <span class="font-bold text-brand-navy">Catatan Tentor:</span> Ananda sudah teliti pada soal ungkapan. Pekan ini kita perbanyak latihan membaca cerita fiksi dan merangkum gagasan pokok.
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Alur Pendaftaran (3 Langkah Ringkas) -->
+    <!-- Alur Pendaftaran -->
     <section id="keunggulan" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-20">
       <div class="text-center max-w-xl mx-auto mb-8">
-        <h2 class="font-serif text-3xl sm:text-4xl text-brand-navy tracking-tight">Cara mulai belajar</h2>
-        <p class="mt-2 text-sm sm:text-[15px] text-slate-600">Tiga langkah sederhana dari pendaftaran hingga menerima laporan pertama.</p>
+        <h2 class="font-extrabold text-2xl sm:text-3xl text-brand-navy tracking-tight">Cara mulai belajar</h2>
+        <p class="mt-2 text-sm sm:text-[15px] text-brand-muted">Tiga langkah sederhana dari pendaftaran hingga menerima laporan pertama.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="bg-white border border-brand-line rounded-[24px] p-6 h-full">
-          <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-sky text-brand-blue">Langkah 01</span>
-          <h3 class="mt-4 text-lg font-bold text-brand-navy">Isi data singkat</h3>
-          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        <div class="bg-white border border-brand-line rounded-[18px] p-6 h-full shadow-sabilajar-sm">
+          <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-skySoft text-brand-navy">Langkah 01</span>
+          <h3 class="mt-4 text-lg font-extrabold text-brand-navy">Isi data singkat</h3>
+          <p class="mt-2 text-sm text-brand-muted leading-relaxed">
             Lengkapi nama siswa, kelas, dan nomor WhatsApp Bapak/Ibu melalui tombol daftar di halaman ini.
           </p>
         </div>
 
-        <div class="bg-white border border-brand-line rounded-[24px] p-6 h-full">
-          <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-amberSoft text-amber-900">Langkah 02</span>
-          <h3 class="mt-4 text-lg font-bold text-brand-navy">Terima akun & jadwal</h3>
-          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-            Admin mengirimkan nomor induk siswa (misalnya <span class="font-mono font-medium">2027001</span>), jadwal kelas, serta akses tryout.
+        <div class="bg-white border border-brand-line rounded-[18px] p-6 h-full shadow-sabilajar-sm">
+          <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-magentaSoft text-brand-magenta">Langkah 02</span>
+          <h3 class="mt-4 text-lg font-extrabold text-brand-navy">Terima akun & jadwal</h3>
+          <p class="mt-2 text-sm text-brand-muted leading-relaxed">
+            Admin mengirimkan nomor induk siswa (misalnya <span class="font-mono font-semibold text-brand-ink">2027001</span>), jadwal kelas, serta akses tryout.
           </p>
         </div>
 
-        <div class="bg-white border border-brand-line rounded-[24px] p-6 h-full">
-          <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-sageSoft text-brand-sage">Langkah 03</span>
-          <h3 class="mt-4 text-lg font-bold text-brand-navy">Pantau rapor berkala</h3>
-          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        <div class="bg-white border border-brand-line rounded-[18px] p-6 h-full shadow-sabilajar-sm">
+          <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-successSoft text-emerald-700">Langkah 03</span>
+          <h3 class="mt-4 text-lg font-extrabold text-brand-navy">Pantau rapor berkala</h3>
+          <p class="mt-2 text-sm text-brand-muted leading-relaxed">
             Setiap selesai sesi tryout, ringkasan nilai dan tautan rapor PDF dikirim langsung ke WhatsApp orang tua.
           </p>
         </div>
@@ -439,51 +437,51 @@
     <!-- FAQ -->
     <section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-20">
       <div class="text-center mb-8">
-        <h2 class="font-serif text-3xl sm:text-4xl text-brand-navy tracking-tight">Pertanyaan yang sering ditanyakan</h2>
+        <h2 class="font-extrabold text-2xl sm:text-3xl text-brand-navy tracking-tight">Pertanyaan yang sering ditanyakan</h2>
       </div>
 
       <div class="space-y-3" id="faqList">
-        <div class="faq-item bg-white border border-brand-line rounded-2xl overflow-hidden">
-          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-[15px] text-brand-navy">
+        <div class="faq-item bg-white border border-brand-line rounded-xl overflow-hidden shadow-sabilajar-sm">
+          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-[15px] text-brand-navy">
             <span>Apakah kelas ini hanya untuk siswa kelas 6 SD?</span>
-            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200"></i>
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-brand-muted shrink-0 transition-transform duration-200"></i>
           </button>
-          <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+          <div class="faq-content hidden px-5 pb-4 text-sm text-brand-muted leading-relaxed">
             Utamanya ditujukan untuk kelas 5 dan 6 SD yang mulai mempersiapkan TKA dan ujian sekolah. Jika Bapak/Ibu memiliki kebutuhan kelas lain, silakan tanyakan langsung melalui formulir pendaftaran.
           </div>
         </div>
 
-        <div class="faq-item bg-white border border-brand-line rounded-2xl overflow-hidden">
-          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-[15px] text-brand-navy">
+        <div class="faq-item bg-white border border-brand-line rounded-xl overflow-hidden shadow-sabilajar-sm">
+          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-[15px] text-brand-navy">
             <span>Bagaimana cara melihat laporan hasil tryout anak?</span>
-            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200"></i>
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-brand-muted shrink-0 transition-transform duration-200"></i>
           </button>
-          <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+          <div class="faq-content hidden px-5 pb-4 text-sm text-brand-muted leading-relaxed">
             Setelah tentor selesai menambahkan catatan evaluasi, tautan rapor pribadi akan dikirim ke WhatsApp Bapak/Ibu. Tautan tersebut dapat langsung dibuka dan diunduh sebagai file PDF.
           </div>
         </div>
 
-        <div class="faq-item bg-white border border-brand-line rounded-2xl overflow-hidden">
-          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-[15px] text-brand-navy">
+        <div class="faq-item bg-white border border-brand-line rounded-xl overflow-hidden shadow-sabilajar-sm">
+          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-[15px] text-brand-navy">
             <span>Apakah anak harus membawa laptop saat latihan CBT?</span>
-            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200"></i>
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-brand-muted shrink-0 transition-transform duration-200"></i>
           </button>
-          <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+          <div class="faq-content hidden px-5 pb-4 text-sm text-brand-muted leading-relaxed">
             Tidak wajib. Tampilan CBT sudah dirancang nyaman diakses lewat ponsel maupun tablet, selain komputer atau laptop.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Bottom CTA (Adaptasi Eduphoria Bottom Banner) -->
+    <!-- Bottom CTA -->
     <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-      <div class="bg-brand-navy text-white rounded-[28px] p-8 sm:p-12 text-center">
-        <h2 class="font-serif text-3xl sm:text-5xl tracking-tight">Siap menemani belajar ananda semester ini?</h2>
-        <p class="mt-3 text-sm sm:text-base text-slate-200 max-w-lg mx-auto leading-relaxed">
+      <div class="bg-sabilajar-hero text-white rounded-[18px] p-8 sm:p-12 text-center shadow-sabilajar-md">
+        <h2 class="font-extrabold text-2xl sm:text-4xl tracking-tight">Siap menemani belajar ananda semester ini?</h2>
+        <p class="mt-3 text-sm sm:text-base text-sky-50 max-w-lg mx-auto leading-relaxed">
           Kirimkan data pendaftaran singkat sekarang. Tim kami akan membalas jadwal kelas dan rincian biaya lewat WhatsApp.
         </p>
         <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-sm mx-auto">
-          <button type="button" data-open-daftar class="min-h-[48px] px-7 rounded-full bg-brand-amber text-brand-navy font-bold text-[15px] hover:bg-amber-400 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">
+          <button type="button" data-open-daftar class="min-h-[48px] px-7 rounded-xl bg-brand-magenta text-white font-bold text-[15px] hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm">
             <span>Isi Form Pendaftaran</span>
             <i data-lucide="arrow-up-right" class="w-4 h-4 stroke-[2.25]"></i>
           </button>
@@ -493,51 +491,54 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-brand-line bg-brand-sand/50">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-slate-600">
-      <div>
-        <p class="font-bold text-brand-navy">SABILAJAR Bimbingan Belajar</p>
-        <p class="text-xs text-slate-500 mt-0.5">Tirtomoyo, Wonogiri · Jawa Tengah</p>
+  <footer class="border-t border-brand-line bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-brand-muted">
+      <div class="flex items-center gap-3">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR" class="w-8 h-8 rounded-full object-contain border border-brand-line p-0.5 shrink-0">
+        <div>
+          <p class="font-bold text-brand-navy">SABILAJAR Bimbingan Belajar</p>
+          <p class="text-xs text-brand-muted mt-0.5">Tirtomoyo, Wonogiri · Jawa Tengah</p>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
         <a href="#program" class="hover:text-brand-navy">Program</a>
         <a href="#rapor" class="hover:text-brand-navy">Rapor TKA</a>
-        <a href="/login" class="hover:text-brand-navy">Portal Siswa</a>
+        <a href="/login" data-auth-link class="hover:text-brand-navy">Portal Siswa</a>
       </div>
     </div>
   </footer>
 
   <!-- Modal Form Pendaftaran -->
-  <div id="modalDaftar" class="hidden fixed inset-0 z-50 bg-brand-navy/50 backdrop-blur-sm p-4 flex items-center justify-center">
-    <div class="bg-white rounded-[24px] w-full max-w-md border border-brand-line shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+  <div id="modalDaftar" class="hidden fixed inset-0 z-50 bg-brand-navyDark/50 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white rounded-[18px] w-full max-w-md border border-brand-line shadow-sabilajar-md overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-6 py-4 border-b border-brand-line flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-lg font-bold text-brand-navy">Daftar Kelas SABILAJAR</h3>
-          <p class="text-xs text-slate-500">Data akan diteruskan ke WhatsApp Admin.</p>
+          <h3 class="text-lg font-extrabold text-brand-navy">Daftar Kelas SABILAJAR</h3>
+          <p class="text-xs text-brand-muted">Data akan diteruskan ke WhatsApp Admin.</p>
         </div>
-        <button type="button" id="btnCloseDaftar" aria-label="Tutup form" class="w-9 h-9 rounded-full border border-brand-line flex items-center justify-center text-slate-600 hover:bg-brand-sand">
+        <button type="button" id="btnCloseDaftar" aria-label="Tutup form" class="w-9 h-9 rounded-xl border border-brand-line flex items-center justify-center text-brand-muted hover:bg-brand-skySoft">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <form id="formDaftar" class="p-6 space-y-4 overflow-y-auto">
         <div>
-          <label for="inputNamaSiswa" class="block text-xs font-semibold text-brand-navy mb-1.5">Nama Lengkap Siswa</label>
-          <input id="inputNamaSiswa" name="namaSiswa" type="text" required placeholder="Contoh: Abyan Surya Handana" class="w-full h-11 px-3.5 rounded-xl border border-brand-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/25 focus:border-brand-blue">
+          <label for="inputNamaSiswa" class="block text-xs font-bold text-brand-ink mb-1.5">Nama Lengkap Siswa</label>
+          <input id="inputNamaSiswa" name="namaSiswa" type="text" required placeholder="Contoh: Abyan Surya Handana" class="w-full h-11 px-3.5 rounded-lg border border-brand-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="inputKelas" class="block text-xs font-semibold text-brand-navy mb-1.5">Kelas Saat Ini</label>
-            <select id="inputKelas" name="kelas" class="w-full h-11 px-3 rounded-xl border border-brand-line text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/25 focus:border-brand-blue">
+            <label for="inputKelas" class="block text-xs font-bold text-brand-ink mb-1.5">Kelas Saat Ini</label>
+            <select id="inputKelas" name="kelas" class="w-full h-11 px-3 rounded-lg border border-brand-line text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
               <option value="Kelas 6 SD">Kelas 6 SD</option>
               <option value="Kelas 5 SD">Kelas 5 SD</option>
               <option value="Lainnya">Lainnya</option>
             </select>
           </div>
           <div>
-            <label for="inputProgram" class="block text-xs font-semibold text-brand-navy mb-1.5">Pilihan Program</label>
-            <select id="inputProgram" name="program" class="w-full h-11 px-3 rounded-xl border border-brand-line text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/25 focus:border-brand-blue">
+            <label for="inputProgram" class="block text-xs font-bold text-brand-ink mb-1.5">Pilihan Program</label>
+            <select id="inputProgram" name="program" class="w-full h-11 px-3 rounded-lg border border-brand-line text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
               <option value="TKA Lengkap (MAT + BIN)">MAT + BIN</option>
               <option value="Matematika TKA">Matematika</option>
               <option value="Bahasa Indonesia TKA">B. Indonesia</option>
@@ -547,16 +548,16 @@
         </div>
 
         <div>
-          <label for="inputOrtu" class="block text-xs font-semibold text-brand-navy mb-1.5">Nama Orang Tua / Wali</label>
-          <input id="inputOrtu" name="namaOrtu" type="text" required placeholder="Contoh: Bapak Budi / Ibu Siti" class="w-full h-11 px-3.5 rounded-xl border border-brand-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/25 focus:border-brand-blue">
+          <label for="inputOrtu" class="block text-xs font-bold text-brand-ink mb-1.5">Nama Orang Tua / Wali</label>
+          <input id="inputOrtu" name="namaOrtu" type="text" required placeholder="Contoh: Bapak Budi / Ibu Siti" class="w-full h-11 px-3.5 rounded-lg border border-brand-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
         </div>
 
         <div>
-          <label for="inputWa" class="block text-xs font-semibold text-brand-navy mb-1.5">Nomor WhatsApp Aktif</label>
-          <input id="inputWa" name="noWa" type="tel" required placeholder="Contoh: 081234567890" class="w-full h-11 px-3.5 rounded-xl border border-brand-line text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-blue/25 focus:border-brand-blue">
+          <label for="inputWa" class="block text-xs font-bold text-brand-ink mb-1.5">Nomor WhatsApp Aktif</label>
+          <input id="inputWa" name="noWa" type="tel" required placeholder="Contoh: 081234567890" class="w-full h-11 px-3.5 rounded-lg border border-brand-line text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
         </div>
 
-        <button type="submit" class="w-full min-h-[48px] rounded-full bg-brand-navy text-white text-sm font-semibold hover:bg-brand-blue active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">
+        <button type="submit" class="w-full min-h-[48px] rounded-xl bg-brand-sky text-white text-sm font-bold hover:bg-[#0092c9] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">
           <span>Kirim Pendaftaran ke WhatsApp</span>
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
@@ -564,6 +565,6 @@
     </div>
   </div>
 
-  <script src="assets/js/pages/landing.js"></script>
+  <script src="assets/js/pages/landing.js" defer></script>
 </body>
 </html>
