@@ -752,6 +752,90 @@
   transition: width 0.2s ease;
 }
 
+.mcma-check-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mcma-check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.mcma-check-chip.selected {
+  border-color: var(--brand-navy);
+  background: var(--brand-sky-soft);
+  color: var(--brand-navy);
+}
+
+.kategori-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+
+.kategori-table th,
+.kategori-table td {
+  border: 1px solid var(--border-color);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.kategori-table th {
+  background: #f8fafc;
+  color: var(--brand-navy);
+  font-weight: 700;
+}
+
+.kategori-table th.kat-col,
+.kategori-table td.kat-col {
+  text-align: center;
+  width: 110px;
+}
+
+.kat-pick-btn {
+  min-width: 34px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 10px;
+}
+
+.kat-pick-btn.active {
+  border-color: var(--brand-navy);
+  background: var(--brand-navy);
+  color: #ffffff;
+}
+
+.panduan-body {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  font-size: 14px;
+  color: var(--text-main);
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
 @media (max-width: 960px) {
   .grid-kpi {
     grid-template-columns: repeat(2, minmax(0, 1fr));
