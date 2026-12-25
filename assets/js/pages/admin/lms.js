@@ -5,6 +5,8 @@ document.addEventListener('alpine:init', () => {
     saving: false,
     showMateriForm: false,
     showKuisForm: false,
+    showPanduanModal: false,
+    panduanMateri: null,
     filterKelas: '',
     filterMapel: '',
     filterStatus: '',
@@ -26,6 +28,7 @@ document.addEventListener('alpine:init', () => {
       Tipe_Konten: 'video',
       URL_Konten: '',
       Ringkasan: '',
+      Panduan_Tentor: '',
       Urutan: 1,
       Status: 'terbit'
     },
@@ -86,6 +89,7 @@ document.addEventListener('alpine:init', () => {
         Tipe_Konten: 'video',
         URL_Konten: '',
         Ringkasan: '',
+        Panduan_Tentor: '',
         Urutan: this.materiList.length + 1,
         Status: 'terbit'
       };
@@ -103,11 +107,20 @@ document.addEventListener('alpine:init', () => {
         Tipe_Konten: m.Tipe_Konten || 'video',
         URL_Konten: m.URL_Konten || '',
         Ringkasan: m.Ringkasan || '',
+        Panduan_Tentor: m.Panduan_Tentor || '',
         Urutan: Number(m.Urutan) || 1,
         Status: m.Status || 'terbit'
       };
       this.showKuisForm = false;
       this.showMateriForm = true;
+    },
+
+    openPanduan(m) {
+      this.panduanMateri = m;
+      this.showPanduanModal = true;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
     },
 
     async submitMateri() {
@@ -153,6 +166,7 @@ document.addEventListener('alpine:init', () => {
     emptySoal() {
       return {
         ID_Kuis: '',
+        Tipe_Soal: 'pg',
         Pertanyaan: '',
         Gambar_URL: '',
         Opsi_A: '',
@@ -160,8 +174,71 @@ document.addEventListener('alpine:init', () => {
         Opsi_C: '',
         Opsi_D: '',
         Kunci: 'A',
+        Kunci_MCMA: [],
+        Kategori_Data: {
+          labelA: 'Benar',
+          labelB: 'Salah',
+          rows: [
+            { teks: '', kunci: 'A' },
+            { teks: '', kunci: 'B' }
+          ]
+        },
         Pembahasan: ''
       };
+    },
+
+    normalizeSoalFromServer(q) {
+      const tipe = ['pg', 'mcma', 'kategori'].includes(String(q.Tipe_Soal || '').toLowerCase())
+        ? String(q.Tipe_Soal).toLowerCase()
+        : 'pg';
+      const base = this.emptySoal();
+      base.ID_Kuis = q.ID_Kuis || '';
+      base.Tipe_Soal = tipe;
+      base.Pertanyaan = q.Pertanyaan || '';
+      base.Gambar_URL = q.Gambar_URL || '';
+      base.Opsi_A = q.Opsi_A || '';
+      base.Opsi_B = q.Opsi_B || '';
+      base.Opsi_C = q.Opsi_C || '';
+      base.Opsi_D = q.Opsi_D || '';
+      base.Kunci = q.Kunci || 'A';
+      base.Pembahasan = q.Pembahasan || '';
+      if (tipe === 'mcma') {
+        base.Kunci_MCMA = String(q.Kunci || '')
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter((s) => ['A', 'B', 'C', 'D'].includes(s));
+      }
+      if (tipe === 'kategori' && q.Kategori_Data) {
+        base.Kategori_Data = {
+          labelA: q.Kategori_Data.labelA || 'Benar',
+          labelB: q.Kategori_Data.labelB || 'Salah',
+          rows: Array.isArray(q.Kategori_Data.rows) && q.Kategori_Data.rows.length > 0
+            ? q.Kategori_Data.rows.map((r) => ({ teks: r.teks || '', kunci: r.kunci === 'B' ? 'B' : 'A' }))
+            : [{ teks: '', kunci: 'A' }]
+        };
+      }
+      return base;
+    },
+
+    toggleMcmaKunci(idx, opsi) {
+      const list = this.kuisItems[idx].Kunci_MCMA || [];
+      const pos = list.indexOf(opsi);
+      if (pos === -1) {
+        list.push(opsi);
+        list.sort();
+      } else {
+        list.splice(pos, 1);
+      }
+      this.kuisItems[idx].Kunci_MCMA = list;
+    },
+
+    addKategoriRow(idx) {
+      this.kuisItems[idx].Kategori_Data.rows.push({ teks: '', kunci: 'A' });
+    },
+
+    removeKategoriRow(idx, rIdx) {
+      if (this.kuisItems[idx].Kategori_Data.rows.length <= 1) return;
+      this.kuisItems[idx].Kategori_Data.rows.splice(rIdx, 1);
     },
 
     async openKuis(materi) {
@@ -171,7 +248,7 @@ document.addEventListener('alpine:init', () => {
       this.kuisItems = [];
       const res = await window.SabilajarApi.call('kuis.get', { idMateri: materi.ID_Materi });
       if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-        this.kuisItems = res.data;
+        this.kuisItems = res.data.map((q) => this.normalizeSoalFromServer(q));
       } else {
         this.kuisItems = [this.emptySoal()];
       }
@@ -247,15 +324,39 @@ document.addEventListener('alpine:init', () => {
 
     async submitKuis() {
       if (!this.selectedMateri || this.kuisItems.length === 0) return;
+      const payloadItems = this.kuisItems.map((q) => {
+        const out = {
+          ID_Kuis: q.ID_Kuis || '',
+          Tipe_Soal: q.Tipe_Soal || 'pg',
+          Pertanyaan: q.Pertanyaan || '',
+          Gambar_URL: q.Gambar_URL || '',
+          Opsi_A: q.Opsi_A || '',
+          Opsi_B: q.Opsi_B || '',
+          Opsi_C: q.Opsi_C || '',
+          Opsi_D: q.Opsi_D || '',
+          Kunci: q.Kunci || 'A',
+          Pembahasan: q.Pembahasan || ''
+        };
+        if (out.Tipe_Soal === 'mcma') {
+          out.Kunci = Array.isArray(q.Kunci_MCMA) ? q.Kunci_MCMA.slice().sort().join(',') : '';
+        }
+        if (out.Tipe_Soal === 'kategori') {
+          out.Kategori_Data = q.Kategori_Data;
+          out.Kunci = '';
+        }
+        return out;
+      });
+
       this.saving = true;
       this.errorMessage = '';
       const res = await window.SabilajarApi.call('kuis.save', {
         ID_Materi: this.selectedMateri.ID_Materi,
-        items: this.kuisItems
+        items: payloadItems
       });
       this.saving = false;
       if (!res.success) {
         this.errorMessage = res.message || 'Gagal menyimpan soal kuis.';
+        this.showToast(this.errorMessage, 'error');
         return;
       }
       this.showKuisForm = false;
