@@ -3,15 +3,23 @@ html {
 }
 
 .bg-sabilajar-hero {
-  background: linear-gradient(135deg, #0b4a7d 0%, #0284c7 62%, #00a3e0 100%);
+  background: linear-gradient(135deg, #05588a 0%, #00a6e3 100%);
 }
 
-.img-fallback-sage {
-  background: linear-gradient(145deg, #e0f2fe 0%, #dcfce7 65%, #f4f8fb 100%);
+.shadow-sabilajar-sm {
+  box-shadow: 0 2px 8px rgba(5, 88, 138, 0.06);
 }
 
-.img-fallback-amber {
-  background: linear-gradient(145deg, #e6f4fe 0%, #e0f2fe 55%, #f0f9ff 100%);
+.shadow-sabilajar-md {
+  box-shadow: 0 8px 24px rgba(5, 88, 138, 0.1);
+}
+
+.img-fallback-sky {
+  background: linear-gradient(145deg, #e6f6fc 0%, #ecfdf5 60%, #f4f7fb 100%);
+}
+
+.img-fallback-magenta {
+  background: linear-gradient(145deg, #fde8f0 0%, #e6f6fc 60%, #f4f7fb 100%);
 }
 
 .faq-item.is-open .faq-icon {
