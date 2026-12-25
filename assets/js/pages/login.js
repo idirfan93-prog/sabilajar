@@ -4,7 +4,9 @@ document.addEventListener('alpine:init', () => {
     password: '',
     showPassword: false,
     loading: false,
+    resetting: false,
     errorMessage: '',
+    successMessage: '',
 
     init() {
       const token = window.SabilajarAuth.getToken();
@@ -16,6 +18,7 @@ document.addEventListener('alpine:init', () => {
 
     async submitLogin() {
       this.errorMessage = '';
+      this.successMessage = '';
       const username = this.username.trim();
       const password = this.password;
 
@@ -39,6 +42,32 @@ document.addEventListener('alpine:init', () => {
 
       window.SabilajarAuth.saveSession(res.data.token, res.data.user);
       window.location.replace(window.SabilajarAuth.getHomeByRole(res.data.user.role));
+    },
+
+    async requestReset() {
+      this.errorMessage = '';
+      this.successMessage = '';
+      const username = this.username.trim();
+
+      if (!username) {
+        this.errorMessage = 'Masukkan Username atau NISN terlebih dahulu sebelum meminta reset password.';
+        return;
+      }
+
+      this.resetting = true;
+      const res = await window.SabilajarApi.call(
+        'auth.requestReset',
+        { username },
+        { skipAuthRedirect: true }
+      );
+      this.resetting = false;
+
+      if (!res.success) {
+        this.errorMessage = res.message || 'Gagal mengirim permintaan reset password.';
+        return;
+      }
+
+      this.successMessage = res.message || 'Permintaan reset password telah dikirim ke Admin.';
     }
   }));
 });

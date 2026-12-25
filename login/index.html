@@ -35,6 +35,7 @@
       <h1 class="topbar-title">Masuk ke Akun</h1>
 
       <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+      <div class="alert alert-success" x-show="successMessage" x-text="successMessage"></div>
 
       <form @submit.prevent="submitLogin">
         <div class="form-group">
@@ -63,11 +64,21 @@
           >
         </div>
 
-        <div class="form-group">
-          <label class="form-label">
+        <div class="form-group" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <label class="form-label" style="margin:0;">
             <input type="checkbox" x-model="showPassword">
             Tampilkan password
           </label>
+          <button
+            type="button"
+            class="btn btn-outline"
+            style="padding:4px 10px; font-size:12px;"
+            @click="requestReset"
+            :disabled="resetting || loading"
+          >
+            <span x-show="!resetting">Lupa Password?</span>
+            <span x-show="resetting">Mengirim...</span>
+          </button>
         </div>
 
         <button type="submit" class="btn btn-primary btn-block" :disabled="loading">
