@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -17,23 +17,23 @@
         extend: {
           colors: {
             brand: {
-              navy: '#0F294A',
-              blue: '#0B4A7D',
+              navy: '#0B4A7D',
+              blue: '#0284C7',
               sky: '#E6F4FE',
-              skyDark: '#0284C7',
-              cream: '#FAF9F6',
-              sand: '#F2EFE9',
-              line: '#E6E4DD',
+              skyDark: '#0090D4',
+              cream: '#F4F8FB',
+              sand: '#EAF2F8',
+              line: '#DCE7F0',
               amber: '#F59E0B',
               amberSoft: '#FEF3C7',
-              coral: '#EA580C',
-              coralSoft: '#FFEDD5',
+              coral: '#E11D63',
+              coralSoft: '#FCE7F3',
               sage: '#15803D',
               sageSoft: '#DCFCE7'
             }
           },
           fontFamily: {
-            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            serif: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace']
           }
@@ -97,22 +97,22 @@
     <section class="relative overflow-hidden pt-10 pb-12 sm:pt-16 sm:pb-16">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="max-w-2xl mx-auto text-center">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-amberSoft text-amber-900 border border-amber-200/80 text-xs font-semibold mb-5">
-            <i data-lucide="calendar-check" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-sky text-brand-navy border border-sky-200 text-xs font-semibold mb-5">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5 stroke-[2] text-brand-blue"></i>
             Pendaftaran Kelas & Tryout TKA Dibuka
           </span>
 
-          <h1 class="font-serif text-[42px] leading-[1.06] sm:text-6xl lg:text-[68px] text-brand-navy tracking-tight">
-            Pendampingan belajar SD yang <span class="italic text-brand-blue">tenang</span> dan terarah
+          <h1 class="font-extrabold text-[34px] leading-[1.15] sm:text-5xl lg:text-[54px] text-brand-navy tracking-tight">
+            Pendampingan belajar SD yang <span class="text-brand-blue">tenang</span> dan terarah
           </h1>
 
           <p class="mt-4 sm:mt-5 text-[15px] sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto">
             Bapak/Ibu bisa memantau perkembangan Matematika, Bahasa Indonesia, dan hasil Tryout TKA ananda lewat laporan yang mudah dibaca langsung dari HP.
           </p>
 
-          <!-- Mobile-First Stacked CTA (Adaptasi Teachable) -->
+          <!-- Mobile-First Stacked CTA -->
           <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md mx-auto">
-            <button type="button" data-open-daftar class="min-h-[48px] px-7 rounded-full bg-brand-coral text-white font-semibold text-[15px] hover:bg-orange-700 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm">
+            <button type="button" data-open-daftar class="min-h-[48px] px-7 rounded-full bg-brand-coral text-white font-semibold text-[15px] hover:bg-pink-700 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm">
               <span>Daftar Sekarang</span>
               <i data-lucide="arrow-up-right" class="w-4 h-4 stroke-[2]"></i>
             </button>
@@ -150,12 +150,12 @@
             </div>
           </div>
 
-          <div class="sm:col-span-4 rounded-[28px] overflow-hidden bg-brand-navy text-white p-6 flex flex-col justify-between h-full min-h-[220px] shadow-sm">
+          <div class="sm:col-span-4 rounded-[28px] overflow-hidden bg-sabilajar-hero text-white p-6 flex flex-col justify-between h-full min-h-[220px] shadow-sm">
             <div>
-              <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center mb-4">
-                <i data-lucide="file-bar-chart-2" class="w-5 h-5 text-brand-amber stroke-[1.75]"></i>
+              <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center mb-4">
+                <i data-lucide="file-bar-chart-2" class="w-5 h-5 text-sky-100 stroke-[1.75]"></i>
               </div>
-              <h2 class="font-serif text-3xl leading-tight">Setiap ujian punya arah tindak lanjut</h2>
+              <h2 class="font-bold text-2xl leading-snug tracking-tight">Setiap ujian punya arah tindak lanjut</h2>
               <p class="mt-2 text-xs text-slate-200 leading-relaxed">
                 Bukan sekadar angka nilai, tapi rangkuman materi yang sudah dikuasai dan yang perlu diulang bersama.
               </p>

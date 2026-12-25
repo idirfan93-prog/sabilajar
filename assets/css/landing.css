@@ -2,12 +2,16 @@ html {
   scroll-behavior: smooth;
 }
 
+.bg-sabilajar-hero {
+  background: linear-gradient(135deg, #0b4a7d 0%, #0284c7 62%, #00a3e0 100%);
+}
+
 .img-fallback-sage {
-  background: linear-gradient(145deg, #dcfce7 0%, #e6f4fe 55%, #f2efe9 100%);
+  background: linear-gradient(145deg, #e0f2fe 0%, #dcfce7 65%, #f4f8fb 100%);
 }
 
 .img-fallback-amber {
-  background: linear-gradient(145deg, #fef3c7 0%, #ffedd5 55%, #f2efe9 100%);
+  background: linear-gradient(145deg, #e6f4fe 0%, #e0f2fe 55%, #f0f9ff 100%);
 }
 
 .faq-item.is-open .faq-icon {
