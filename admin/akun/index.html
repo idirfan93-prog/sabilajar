@@ -121,38 +121,42 @@
           </div>
 
           <div class="table-wrap" x-show="!loading && filteredAkun.length > 0">
-            <table>
+            <table style="width: 100%; border-collapse: collapse;">
               <thead>
-                <tr>
-                  <th>Username</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                  <th>Aktif Terakhir</th>
-                  <th>Permintaan Reset</th>
-                  <th>Aksi</th>
+                <tr style="border-bottom: 1px solid var(--border-color, #e2e8f0); text-align: left;">
+                  <th style="padding: 10px 12px; text-align: left;">Username</th>
+                  <th style="padding: 10px 12px; text-align: left;">Role</th>
+                  <th style="padding: 10px 12px; text-align: left;">Status</th>
+                  <th style="padding: 10px 12px; text-align: left;">Aktif Terakhir</th>
+                  <th style="padding: 10px 12px; text-align: left;">Permintaan Reset</th>
+                  <th style="padding: 10px 12px; text-align: right;">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 <template x-for="a in filteredAkun" :key="a.User_ID">
-                  <tr :class="hasResetRequest(a) ? 'akun-row-reset' : ''">
-                    <td>
+                  <tr :class="hasResetRequest(a) ? 'akun-row-reset' : ''" style="border-bottom: 1px solid var(--border-color, #f1f5f9);">
+                    <td style="padding: 10px 12px; vertical-align: middle;">
                       <span class="status-dot" :class="isOnline(a.Last_Login) ? 'online' : ''" :title="isOnline(a.Last_Login) ? 'Aktif baru-baru ini' : 'Offline'"></span>
                       <strong x-text="a.Username"></strong>
-                      <div><small x-text="a.User_ID"></small></div>
+                      <div style="margin-top: 2px;"><small x-text="a.User_ID" style="color: #64748b;"></small></div>
                     </td>
-                    <td>
-                      <span class="badge" :class="a.Role === 'admin' ? 'badge-navy' : (a.Role === 'tentor' ? 'badge-sky' : 'badge-success')" x-text="getRoleLabel(a.Role)"></span>
+                    <td style="padding: 10px 12px; vertical-align: middle;">
+                      <span
+                        class="badge"
+                        :class="a.Role === 'admin' ? 'badge-magenta' : (a.Role === 'tentor' ? 'badge-sky' : 'badge-success')"
+                        x-text="getRoleLabel(a.Role)"
+                      ></span>
                     </td>
-                    <td>
+                    <td style="padding: 10px 12px; vertical-align: middle;">
                       <span class="badge" :class="a.Status === 'aktif' ? 'badge-success' : 'badge-danger'" x-text="a.Status || '-'"></span>
                     </td>
-                    <td x-text="formatWaktu(a.Last_Login)"></td>
-                    <td>
+                    <td style="padding: 10px 12px; vertical-align: middle; white-space: nowrap;" x-text="formatWaktu(a.Last_Login)"></td>
+                    <td style="padding: 10px 12px; vertical-align: middle;">
                       <span class="badge badge-warning" x-show="hasResetRequest(a)" x-text="'Diminta: ' + formatWaktu(a.Req_Reset)"></span>
-                      <small x-show="!hasResetRequest(a)">—</small>
+                      <small x-show="!hasResetRequest(a)" style="color: #94a3b8;">—</small>
                     </td>
-                    <td>
-                      <button type="button" class="btn btn-outline" @click="openResetModal(a)">Reset Password</button>
+                    <td style="padding: 10px 12px; vertical-align: middle; text-align: right; white-space: nowrap;">
+                      <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 13px;" @click="openResetModal(a)">Reset Password</button>
                     </td>
                   </tr>
                 </template>

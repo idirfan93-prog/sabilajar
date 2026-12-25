@@ -52,15 +52,29 @@ document.addEventListener('alpine:init', () => {
 
     formatWaktu(iso) {
       if (!iso) return 'Belum pernah login';
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return String(iso);
+      const raw = String(iso).trim();
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return raw;
+
+      const isDateOnly =
+        /^\d{4}-\d{2}-\d{2}$/.test(raw) ||
+        /T00:00:00(\.000)?Z$/.test(raw);
+
+      if (isDateOnly) {
+        return d.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
       return d.toLocaleString('id-ID', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit'
-      });
+      }).replace('.', ':');
     },
 
     hasResetRequest(a) {
