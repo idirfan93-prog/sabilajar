@@ -112,8 +112,12 @@
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label" for="mRingkas">Ringkasan</label>
+              <label class="form-label" for="mRingkas">Ringkasan (Tampil ke Siswa)</label>
               <textarea id="mRingkas" rows="3" class="form-textarea" x-model="materiForm.Ringkasan"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mPanduan">Buku Guru / Trik Mengajar (Khusus Admin & Tentor)</label>
+              <textarea id="mPanduan" rows="4" class="form-textarea" placeholder="Tulis jembatan keledai, hack cepat, miskonsepsi umum siswa, atau pembagian waktu mengajar..." x-model="materiForm.Panduan_Tentor"></textarea>
             </div>
             <div class="topbar-actions">
               <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Materi</button>
@@ -135,7 +139,14 @@
               <div class="card" style="margin-bottom: 12px;">
                 <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
                   <strong x-text="'Soal ' + (idx + 1)"></strong>
-                  <button type="button" class="btn btn-danger" x-show="kuisItems.length > 1" @click="removeSoal(idx)">Hapus</button>
+                  <div class="topbar-actions">
+                    <select class="form-select" style="width:auto;" x-model="q.Tipe_Soal">
+                      <option value="pg">PG Biasa (1 Jawaban)</option>
+                      <option value="mcma">PG Kompleks (MCMA)</option>
+                      <option value="kategori">PG Kompleks (Tabel Kategori)</option>
+                    </select>
+                    <button type="button" class="btn btn-danger" x-show="kuisItems.length > 1" @click="removeSoal(idx)">Hapus</button>
+                  </div>
                 </div>
                 <div class="form-group">
                   <textarea rows="2" class="form-textarea" placeholder="Tulis pertanyaan..." x-model="q.Pertanyaan" required></textarea>
@@ -152,19 +163,75 @@
                   <img :src="q.Gambar_URL" alt="Pratinjau gambar soal">
                   <button type="button" class="btn btn-outline" @click="q.Gambar_URL = ''">Hapus Gambar</button>
                 </div>
-                <div class="grid-2">
-                  <input type="text" class="form-input" placeholder="Opsi A" x-model="q.Opsi_A" required>
-                  <input type="text" class="form-input" placeholder="Opsi B" x-model="q.Opsi_B" required>
-                  <input type="text" class="form-input" placeholder="Opsi C" x-model="q.Opsi_C" required>
-                  <input type="text" class="form-input" placeholder="Opsi D" x-model="q.Opsi_D" required>
+
+                <div x-show="q.Tipe_Soal === 'pg' || q.Tipe_Soal === 'mcma'">
+                  <div class="grid-2">
+                    <input type="text" class="form-input" placeholder="Opsi A" x-model="q.Opsi_A" :required="q.Tipe_Soal !== 'kategori'">
+                    <input type="text" class="form-input" placeholder="Opsi B" x-model="q.Opsi_B" :required="q.Tipe_Soal !== 'kategori'">
+                    <input type="text" class="form-input" placeholder="Opsi C" x-model="q.Opsi_C" :required="q.Tipe_Soal !== 'kategori'">
+                    <input type="text" class="form-input" placeholder="Opsi D" x-model="q.Opsi_D" :required="q.Tipe_Soal !== 'kategori'">
+                  </div>
+                  <div style="margin-top: 8px;" x-show="q.Tipe_Soal === 'pg'">
+                    <select class="form-select" x-model="q.Kunci">
+                      <option value="A">Kunci: A</option>
+                      <option value="B">Kunci: B</option>
+                      <option value="C">Kunci: C</option>
+                      <option value="D">Kunci: D</option>
+                    </select>
+                  </div>
+                  <div style="margin-top: 8px;" x-show="q.Tipe_Soal === 'mcma'">
+                    <div class="form-label">Centang Semua Kunci Jawaban Benar:</div>
+                    <div class="mcma-check-grid">
+                      <template x-for="opt in ['A','B','C','D']" :key="opt">
+                        <button
+                          type="button"
+                          class="mcma-check-chip"
+                          :class="(q.Kunci_MCMA || []).includes(opt) ? 'selected' : ''"
+                          @click="toggleMcmaKunci(idx, opt)"
+                          x-text="((q.Kunci_MCMA || []).includes(opt) ? '✓ ' : '') + 'Opsi ' + opt"
+                        ></button>
+                      </template>
+                    </div>
+                  </div>
                 </div>
-                <div class="grid-2" style="margin-top: 8px;">
-                  <select class="form-select" x-model="q.Kunci">
-                    <option value="A">Kunci: A</option>
-                    <option value="B">Kunci: B</option>
-                    <option value="C">Kunci: C</option>
-                    <option value="D">Kunci: D</option>
-                  </select>
+
+                <div x-show="q.Tipe_Soal === 'kategori'">
+                  <div class="grid-2" style="margin-bottom: 8px;">
+                    <input type="text" class="form-input" placeholder="Label Kategori A (misal: Benar)" x-model="q.Kategori_Data.labelA">
+                    <input type="text" class="form-input" placeholder="Label Kategori B (misal: Salah)" x-model="q.Kategori_Data.labelB">
+                  </div>
+                  <table class="kategori-table">
+                    <thead>
+                      <tr>
+                        <th>Pernyataan</th>
+                        <th class="kat-col" x-text="q.Kategori_Data.labelA || 'A'"></th>
+                        <th class="kat-col" x-text="q.Kategori_Data.labelB || 'B'"></th>
+                        <th style="width:70px;">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="(row, rIdx) in q.Kategori_Data.rows" :key="rIdx">
+                        <tr>
+                          <td>
+                            <input type="text" class="form-input" placeholder="Tulis pernyataan..." x-model="row.teks" :required="q.Tipe_Soal === 'kategori'">
+                          </td>
+                          <td class="kat-col">
+                            <button type="button" class="kat-pick-btn" :class="row.kunci === 'A' ? 'active' : ''" @click="row.kunci = 'A'">Pilih</button>
+                          </td>
+                          <td class="kat-col">
+                            <button type="button" class="kat-pick-btn" :class="row.kunci === 'B' ? 'active' : ''" @click="row.kunci = 'B'">Pilih</button>
+                          </td>
+                          <td>
+                            <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:12px;" x-show="q.Kategori_Data.rows.length > 1" @click="removeKategoriRow(idx, rIdx)">Hapus</button>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                  <button type="button" class="btn btn-outline" style="margin-bottom: 8px;" @click="addKategoriRow(idx)">+ Tambah Pernyataan</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 8px; margin-bottom: 0;">
                   <input type="text" class="form-input" placeholder="Pembahasan singkat..." x-model="q.Pembahasan">
                 </div>
               </div>
@@ -235,6 +302,7 @@
                       <span class="badge" :class="m.Status === 'terbit' ? 'badge-success' : 'badge-warning'" x-text="m.Status"></span>
                     </td>
                     <td class="topbar-actions">
+                      <button type="button" class="btn btn-outline" x-show="m.Panduan_Tentor" @click="openPanduan(m)">Panduan</button>
                       <a class="btn btn-outline" target="_blank" rel="noopener noreferrer" x-show="m.URL_Konten" :href="m.URL_Konten">Link</a>
                       <button type="button" class="btn btn-outline" @click="openEditMateri(m)">Edit</button>
                       <button type="button" class="btn btn-accent" @click="openKuis(m)">Kuis</button>
@@ -259,6 +327,16 @@
       <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
       <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
     </nav>
+
+    <div class="sabilajar-modal-backdrop" x-show="showPanduanModal" @click.self="showPanduanModal = false">
+      <div class="sabilajar-modal-card" role="dialog" aria-modal="true" style="max-width:560px;">
+        <div class="sabilajar-modal-header">
+          <h2 class="sabilajar-modal-title"><i data-lucide="book-open"></i><span x-text="'Buku Guru: ' + (panduanMateri ? panduanMateri.Judul_Materi : '')"></span></h2>
+          <button type="button" class="icon-info-btn" @click="showPanduanModal = false" aria-label="Tutup"><i data-lucide="x"></i></button>
+        </div>
+        <div class="panduan-body" x-text="panduanMateri ? (panduanMateri.Panduan_Tentor || 'Belum ada catatan panduan mengajar.') : ''"></div>
+      </div>
+    </div>
 
     <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
   </div>
