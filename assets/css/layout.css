@@ -1005,6 +1005,25 @@
   background: #e0f2fe;
 }
 
+.status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: #cbd5e1;
+}
+
+.status-dot.online {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+}
+
+.akun-row-reset {
+  background: #fff7ed;
+}
+
 @media (max-width: 960px) {
   .grid-kpi {
     grid-template-columns: repeat(2, minmax(0, 1fr));

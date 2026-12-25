@@ -701,6 +701,14 @@
         setNavBadge('/admin/masukan', baruCount);
       }
     } catch (err) {}
+
+    try {
+      const akunRes = await window.SabilajarApi.call('akun.list', {});
+      if (akunRes && akunRes.success && Array.isArray(akunRes.data)) {
+        const resetCount = akunRes.data.filter((a) => String(a.Req_Reset || '').trim() !== '').length;
+        setNavBadge('/admin/akun', resetCount);
+      }
+    } catch (err) {}
   }
 
   window.SabilajarUI = {
