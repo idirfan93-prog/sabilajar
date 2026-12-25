@@ -1,0 +1,107 @@
+const UI_ASSETS = {
+  whatsappAdmin: '6281234567890',
+  heroLeft: '',
+  heroRight: ''
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+
+  document.querySelectorAll('img[data-asset]').forEach((img) => {
+    const key = img.getAttribute('data-asset');
+    const url = UI_ASSETS[key];
+    if (url) {
+      img.src = url;
+    } else {
+      img.style.display = 'none';
+    }
+  });
+
+  const btnMenuMobile = document.getElementById('btnMenuMobile');
+  const mobileNav = document.getElementById('mobileNav');
+  if (btnMenuMobile && mobileNav) {
+    btnMenuMobile.addEventListener('click', () => {
+      mobileNav.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileNav.classList.add('hidden');
+      });
+    });
+  }
+
+  document.querySelectorAll('.faq-trigger').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const content = item ? item.querySelector('.faq-content') : null;
+      if (!item || !content) return;
+      const willOpen = content.classList.contains('hidden');
+      document.querySelectorAll('.faq-item').forEach((other) => {
+        other.classList.remove('is-open');
+        const otherContent = other.querySelector('.faq-content');
+        if (otherContent) otherContent.classList.add('hidden');
+      });
+      if (willOpen) {
+        item.classList.add('is-open');
+        content.classList.remove('hidden');
+      }
+    });
+  });
+
+  const modal = document.getElementById('modalDaftar');
+  const btnClose = document.getElementById('btnCloseDaftar');
+  const formDaftar = document.getElementById('formDaftar');
+
+  function openModal() {
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-open-daftar]').forEach((btn) => {
+    btn.addEventListener('click', openModal);
+  });
+  if (btnClose) btnClose.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  if (formDaftar) {
+    formDaftar.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const namaSiswa = document.getElementById('inputNamaSiswa').value.trim();
+      const kelas = document.getElementById('inputKelas').value;
+      const program = document.getElementById('inputProgram').value;
+      const namaOrtu = document.getElementById('inputOrtu').value.trim();
+      const noWa = document.getElementById('inputWa').value.trim();
+
+      const pesan = [
+        `Assalamu'alaikum / Halo Admin *SABILAJAR*,`,
+        `Saya ingin mendaftarkan ananda untuk mengikuti kelas/tryout:`,
+        ``,
+        `• Nama Siswa: *${namaSiswa}*`,
+        `• Kelas: ${kelas}`,
+        `• Program: ${program}`,
+        `• Orang Tua/Wali: ${namaOrtu}`,
+        `• No. WA Aktif: ${noWa}`,
+        ``,
+        `Mohon informasi jadwal dan langkah selanjutnya. Terima kasih.`
+      ].join('\n');
+
+      const url = `https://wa.me/${UI_ASSETS.whatsappAdmin}?text=${encodeURIComponent(pesan)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      formDaftar.reset();
+      closeModal();
+    });
+  }
+});
