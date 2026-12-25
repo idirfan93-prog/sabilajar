@@ -1,5 +1,5 @@
 const UI_ASSETS = {
-  whatsappAdmin: '6281234567890',
+  whatsappAdmin: '6285704441915',
   heroLeft: '',
   heroRight: ''
 };
@@ -7,6 +7,19 @@ const UI_ASSETS = {
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
+  }
+
+  // Selaraskan tombol Masuk dengan sesi login aktif (seperti index.js lama)
+  if (window.SabilajarAuth) {
+    const token = window.SabilajarAuth.getToken();
+    const user = window.SabilajarAuth.getUser();
+    if (token && user && user.role) {
+      const targetUrl = window.SabilajarAuth.getHomeByRole(user.role);
+      document.querySelectorAll('[data-auth-link]').forEach((el) => {
+        el.href = targetUrl;
+        el.textContent = el.closest('header nav, header .shrink-0') ? 'Dashboard' : 'Buka Dashboard';
+      });
+    }
   }
 
   document.querySelectorAll('img[data-asset]').forEach((img) => {
