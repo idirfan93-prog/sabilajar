@@ -7,6 +7,9 @@ document.addEventListener('alpine:init', () => {
     showKuisForm: false,
     showPanduanModal: false,
     panduanMateri: null,
+    ringkasanMode: 'compose',
+    panduanMode: 'compose',
+    uploadingEditorKey: '',
     filterKelas: '',
     filterMapel: '',
     filterStatus: '',
@@ -25,7 +28,7 @@ document.addEventListener('alpine:init', () => {
       Mapel: 'Matematika',
       Bab_Topik: '',
       Judul_Materi: '',
-      Tipe_Konten: 'video',
+      Tipe_Konten: 'artikel',
       URL_Konten: '',
       Ringkasan: '',
       Panduan_Tentor: '',
@@ -79,6 +82,112 @@ document.addEventListener('alpine:init', () => {
       return found ? found.Nama_Kelas : (idKelas || '-');
     },
 
+    getEditorField(key) {
+      return key === 'panduan' ? 'Panduan_Tentor' : 'Ringkasan';
+    },
+
+    getEditorRef(key) {
+      return key === 'panduan' ? this.$refs.panduanEditor : this.$refs.ringkasanEditor;
+    },
+
+    loadEditorsIntoDom() {
+      this.$nextTick(() => {
+        if (this.$refs.ringkasanEditor) {
+          this.$refs.ringkasanEditor.innerHTML = window.SabilajarEditor
+            ? window.SabilajarEditor.sanitizeHtml(this.materiForm.Ringkasan)
+            : (this.materiForm.Ringkasan || '');
+        }
+        if (this.$refs.panduanEditor) {
+          this.$refs.panduanEditor.innerHTML = window.SabilajarEditor
+            ? window.SabilajarEditor.sanitizeHtml(this.materiForm.Panduan_Tentor)
+            : (this.materiForm.Panduan_Tentor || '');
+        }
+      });
+    },
+
+    syncEditorFromCompose(key) {
+      const el = this.getEditorRef(key);
+      if (!el) return;
+      this.materiForm[this.getEditorField(key)] = el.innerHTML;
+    },
+
+    switchEditorMode(key, mode) {
+      const currentMode = key === 'panduan' ? this.panduanMode : this.ringkasanMode;
+      if (currentMode === 'compose') {
+        this.syncEditorFromCompose(key);
+      }
+      if (key === 'panduan') {
+        this.panduanMode = mode;
+      } else {
+        this.ringkasanMode = mode;
+      }
+      if (mode === 'compose') {
+        this.$nextTick(() => {
+          const el = this.getEditorRef(key);
+          if (el) {
+            el.innerHTML = window.SabilajarEditor
+              ? window.SabilajarEditor.sanitizeHtml(this.materiForm[this.getEditorField(key)])
+              : (this.materiForm[this.getEditorField(key)] || '');
+          }
+        });
+      }
+    },
+
+    editorExec(key, cmd, value) {
+      const el = this.getEditorRef(key);
+      if (!el || !window.SabilajarEditor) return;
+      window.SabilajarEditor.exec(el, cmd, value);
+      this.syncEditorFromCompose(key);
+    },
+
+    async insertEditorImage(event, key) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !window.SabilajarEditor) return;
+      this.uploadingEditorKey = key;
+      this.errorMessage = '';
+      try {
+        const compressed = await window.SabilajarEditor.compressImage(file, 960, 0.78);
+        const res = await window.SabilajarApi.call('kuis.uploadImage', compressed);
+        if (!res.success || !res.data || !res.data.url) {
+          this.errorMessage = res.message || 'Gagal mengunggah gambar.';
+          this.showToast(this.errorMessage, 'error');
+        } else {
+          const el = this.getEditorRef(key);
+          const html = '<p><img src="' + res.data.url + '" alt="Gambar materi"></p>';
+          window.SabilajarEditor.insertHtmlAtCursor(el, html);
+          this.syncEditorFromCompose(key);
+          this.showToast('Gambar berhasil disisipkan.', 'success');
+        }
+      } catch (err) {
+        this.errorMessage = err.message || 'Gagal memproses gambar.';
+        this.showToast(this.errorMessage, 'error');
+      } finally {
+        this.uploadingEditorKey = '';
+        event.target.value = '';
+      }
+    },
+
+    insertEditorUrl(key) {
+      if (!window.SabilajarEditor) return;
+      const url = window.prompt('Masukkan URL YouTube, PDF Google Drive, Tryout CBT, atau tautan web:');
+      if (!url || !url.trim()) return;
+      const ytId = window.SabilajarEditor.extractYoutubeId(url);
+      let label = 'Buka Tautan Materi';
+      if (!ytId) {
+        const customLabel = window.prompt('Teks tombol tautan (kosongkan untuk default):', 'Buka Tautan Materi');
+        if (customLabel && customLabel.trim()) label = customLabel.trim();
+      }
+      const el = this.getEditorRef(key);
+      const html = window.SabilajarEditor.buildUrlEmbedHtml(url.trim(), label);
+      window.SabilajarEditor.insertHtmlAtCursor(el, html);
+      this.syncEditorFromCompose(key);
+    },
+
+    getEditorPreview(key) {
+      const raw = this.materiForm[this.getEditorField(key)] || '';
+      return window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(raw) : raw;
+    },
+
     openCreateMateri() {
       this.materiForm = {
         ID_Materi: '',
@@ -86,15 +195,18 @@ document.addEventListener('alpine:init', () => {
         Mapel: 'Matematika',
         Bab_Topik: '',
         Judul_Materi: '',
-        Tipe_Konten: 'video',
+        Tipe_Konten: 'artikel',
         URL_Konten: '',
         Ringkasan: '',
         Panduan_Tentor: '',
         Urutan: this.materiList.length + 1,
         Status: 'terbit'
       };
+      this.ringkasanMode = 'compose';
+      this.panduanMode = 'compose';
       this.showKuisForm = false;
       this.showMateriForm = true;
+      this.loadEditorsIntoDom();
     },
 
     openEditMateri(m) {
@@ -104,15 +216,18 @@ document.addEventListener('alpine:init', () => {
         Mapel: m.Mapel || 'Matematika',
         Bab_Topik: m.Bab_Topik || '',
         Judul_Materi: m.Judul_Materi || '',
-        Tipe_Konten: m.Tipe_Konten || 'video',
+        Tipe_Konten: m.Tipe_Konten || 'artikel',
         URL_Konten: m.URL_Konten || '',
         Ringkasan: m.Ringkasan || '',
         Panduan_Tentor: m.Panduan_Tentor || '',
         Urutan: Number(m.Urutan) || 1,
         Status: m.Status || 'terbit'
       };
+      this.ringkasanMode = 'compose';
+      this.panduanMode = 'compose';
       this.showKuisForm = false;
       this.showMateriForm = true;
+      this.loadEditorsIntoDom();
     },
 
     openPanduan(m) {
@@ -124,6 +239,8 @@ document.addEventListener('alpine:init', () => {
     },
 
     async submitMateri() {
+      if (this.ringkasanMode === 'compose') this.syncEditorFromCompose('ringkasan');
+      if (this.panduanMode === 'compose') this.syncEditorFromCompose('panduan');
       if (!this.materiForm.ID_Kelas || !this.materiForm.Judul_Materi.trim()) {
         this.errorMessage = 'Kelas dan judul materi wajib diisi.';
         return;
