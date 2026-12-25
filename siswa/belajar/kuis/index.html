@@ -81,7 +81,10 @@
           <template x-for="(q, idx) in soalList" :key="q.ID_Kuis">
             <article class="card" style="margin-bottom: 16px;">
               <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
-                <span class="badge badge-sky" x-text="'Soal ' + (idx + 1)"></span>
+                <div class="topbar-actions">
+                  <span class="badge badge-sky" x-text="'Soal ' + (idx + 1)"></span>
+                  <span class="badge badge-warning" x-text="getTipeLabel(q.Tipe_Soal)"></span>
+                </div>
                 <span
                   class="badge"
                   x-show="hasil && getPembahasan(q.ID_Kuis)"
@@ -96,14 +99,50 @@
                 <img :src="q.Gambar_URL" alt="Gambar soal" style="max-width: 100%; border-radius: 8px;">
               </div>
 
-              <div class="grid-2">
+              <div class="grid-2" x-show="!q.Tipe_Soal || q.Tipe_Soal === 'pg'">
                 <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'A' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'A')" x-text="'A. ' + q.Opsi_A"></button>
                 <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'B' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'B')" x-text="'B. ' + q.Opsi_B"></button>
                 <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'C' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'C')" x-text="'C. ' + q.Opsi_C"></button>
                 <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'D' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'D')" x-text="'D. ' + q.Opsi_D"></button>
               </div>
 
+              <div x-show="q.Tipe_Soal === 'mcma'">
+                <p style="margin: 0 0 8px; font-size: 13px; color: var(--text-muted);">Pilih semua jawaban yang benar (bisa lebih dari satu).</p>
+                <div class="grid-2">
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'A') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'A')" x-text="(isMcmaSelected(q.ID_Kuis, 'A') ? '✓ ' : '') + 'A. ' + q.Opsi_A"></button>
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'B') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'B')" x-text="(isMcmaSelected(q.ID_Kuis, 'B') ? '✓ ' : '') + 'B. ' + q.Opsi_B"></button>
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'C') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'C')" x-text="(isMcmaSelected(q.ID_Kuis, 'C') ? '✓ ' : '') + 'C. ' + q.Opsi_C"></button>
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'D') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'D')" x-text="(isMcmaSelected(q.ID_Kuis, 'D') ? '✓ ' : '') + 'D. ' + q.Opsi_D"></button>
+                </div>
+              </div>
+
+              <div class="table-wrap" x-show="q.Tipe_Soal === 'kategori' && q.Kategori_Data">
+                <table class="kategori-table">
+                  <thead>
+                    <tr>
+                      <th>Pernyataan</th>
+                      <th class="kat-col" x-text="q.Kategori_Data ? q.Kategori_Data.labelA : 'Benar'"></th>
+                      <th class="kat-col" x-text="q.Kategori_Data ? q.Kategori_Data.labelB : 'Salah'"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="(row, rIdx) in (q.Kategori_Data && q.Kategori_Data.rows ? q.Kategori_Data.rows : [])" :key="rIdx">
+                      <tr>
+                        <td x-text="row.teks"></td>
+                        <td class="kat-col">
+                          <button type="button" class="kat-pick-btn" :class="getKategoriPick(q.ID_Kuis, rIdx) === 'A' ? 'active' : ''" @click="pilihKategori(q.ID_Kuis, rIdx, 'A')">Pilih</button>
+                        </td>
+                        <td class="kat-col">
+                          <button type="button" class="kat-pick-btn" :class="getKategoriPick(q.ID_Kuis, rIdx) === 'B' ? 'active' : ''" @click="pilihKategori(q.ID_Kuis, rIdx, 'B')">Pilih</button>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+
               <div class="alert alert-success" style="margin-top: 12px;" x-show="hasil && getPembahasan(q.ID_Kuis)">
+                <div><strong>Jawaban Kamu:</strong> <span x-text="getPembahasan(q.ID_Kuis) ? getPembahasan(q.ID_Kuis).Jawaban_Siswa : '-'"></span></div>
                 <div><strong>Kunci Jawaban:</strong> <span x-text="getPembahasan(q.ID_Kuis) ? getPembahasan(q.ID_Kuis).Kunci : ''"></span></div>
                 <div x-show="getPembahasan(q.ID_Kuis) && getPembahasan(q.ID_Kuis).Pembahasan" x-text="getPembahasan(q.ID_Kuis).Pembahasan"></div>
               </div>
