@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapor TKA CBT — SABILAJAR Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script src="/assets/js/core/config.js" defer></script>
+  <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/core/ui.js" defer></script>
+  <script src="/assets/js/pages/admin/rapor-tka.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" x-data="adminRaporTka" x-cloak>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/img/logo-sabilajar.png" alt="Logo SABILAJAR">
+        <div>
+          <div class="sidebar-brand-title">SABILAJAR</div>
+          <div class="sidebar-brand-sub">Panel Admin</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin" class="nav-link">Beranda</a>
+        <a href="/admin/siswa" class="nav-link">Data Siswa</a>
+        <a href="/admin/tentor" class="nav-link">Tentor & Validasi</a>
+        <a href="/admin/kelas" class="nav-link">Kelas & Jadwal</a>
+        <a href="/admin/keuangan" class="nav-link">SPP & Buku Besar</a>
+        <a href="/admin/lms" class="nav-link">LMS & Kuis</a>
+        <a href="/admin/rapor-tka" class="nav-link active">Rapor TKA CBT</a>
+        <a href="/admin/akun" class="nav-link">Pengaturan Akun</a>
+        <a href="/admin/masukan" class="nav-link">Kotak Masuk</a>
+      </nav>
+
+      <button type="button" class="btn btn-danger btn-block" @click="logout">Keluar</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="topbar-title">Rapor TKA CBT</h1>
+        </div>
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn btn-navy"
+            :disabled="syncing"
+            @click="syncCbt"
+          >
+            <span x-text="syncing ? 'Menyinkronkan...' : 'Sinkron Nilai CBT'"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
+        <div class="alert alert-success" x-show="successMessage" x-text="successMessage"></div>
+
+        <section class="grid-kpi" style="margin-bottom: 16px;">
+          <div class="card">
+            <div class="kpi-label">Total Hasil Rapor</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="filteredItems.length"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Siswa Tercatat</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="totalSiswaUnik"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Rata-rata Skor</div>
+            <div class="kpi-value tabular-nums" x-show="!loading" x-text="rataRataSkor"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Sinkron Terakhir</div>
+            <div class="kpi-value" style="font-size: 14px;" x-show="!loading" x-text="lastSync ? formatTanggal(lastSync) : 'Belum pernah'"></div>
+            <div class="skeleton" x-show="loading"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="lms-filter-bar">
+            <input
+              type="search"
+              class="form-input"
+              placeholder="Cari nama siswa, NISN, atau mapel..."
+              x-model="searchQuery"
+            >
+            <select class="form-select" x-model="filterPaket">
+              <option value="">Semua Paket Ujian</option>
+              <template x-for="paket in paketOptions" :key="paket">
+                <option :value="paket" x-text="paket"></option>
+              </template>
+            </select>
+          </div>
+
+          <div x-show="loading">
+            <div class="skeleton" style="height: 44px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 44px; margin-bottom: 8px;"></div>
+          </div>
+
+          <div class="empty-state" x-show="!loading && filteredItems.length === 0">
+            <div class="empty-state-title">Belum Ada Data Rapor TKA</div>
+            <p>Klik tombol <strong>Sinkron Nilai CBT</strong> untuk menarik hasil terbaru dari CBT Edu Tryout.</p>
+          </div>
+
+          <div class="table-responsive" x-show="!loading && filteredItems.length > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Paket Ujian</th>
+                  <th>Mapel</th>
+                  <th>Skor</th>
+                  <th>Catatan Tentor</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="item in filteredItems" :key="item.ID_Sync">
+                  <tr>
+                    <td class="tabular-nums" x-text="item.NISN_Username || '-'"></td>
+                    <td><strong x-text="item.Nama_Siswa"></strong></td>
+                    <td x-text="item.Paket_Ujian || '-'"></td>
+                    <td x-text="item.Mapel || '-'"></td>
+                    <td>
+                      <span class="badge tabular-nums" :class="getSkorBadge(item.Skor_Akademik)" x-text="item.Skor_Akademik"></span>
+                    </td>
+                    <td x-text="item.Catatan_Tentor ? item.Catatan_Tentor : '-'"></td>
+                    <td>
+                      <button type="button" class="btn btn-outline" @click="openDetail(item)">Detail / Catatan</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SABILAJAR Bimbingan Belajar · <span class="app-footer-version" x-text="'v' + (window.SABILAJAR_CONFIG ? window.SABILAJAR_CONFIG.APP_VERSION : '1.0.0')"></span>
+      </footer>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="/admin" class="bottom-nav-item">Beranda</a>
+      <a href="/admin/siswa" class="bottom-nav-item">Siswa</a>
+      <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
+      <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
+    </nav>
+
+    <!-- Modal Detail & Catatan Tentor -->
+    <div class="sabilajar-modal-backdrop" x-show="selectedItem" @click.self="closeDetail">
+      <div class="sabilajar-modal-card" style="max-width: 600px;">
+        <div class="sabilajar-modal-header">
+          <h2 class="sabilajar-modal-title" x-text="selectedItem ? selectedItem.Nama_Siswa : 'Detail Rapor'"></h2>
+          <button type="button" class="btn btn-outline" @click="closeDetail">Tutup</button>
+        </div>
+
+        <template x-if="selectedItem">
+          <div>
+            <p style="margin: 0 0 8px;">
+              <strong x-text="selectedItem.Paket_Ujian"></strong>
+              <span x-show="selectedItem.Mapel" x-text="' · ' + selectedItem.Mapel"></span>
+            </p>
+            <p style="margin: 0 0 12px;" class="tabular-nums">
+              Skor Akademik: <strong x-text="selectedItem.Skor_Akademik"></strong>
+              · Benar: <span x-text="selectedItem.Benar"></span>
+              · Salah: <span x-text="selectedItem.Salah"></span>
+            </p>
+
+            <div x-show="selectedItem.Kompetensi && selectedItem.Kompetensi.length > 0" style="margin-bottom: 14px;">
+              <strong>Capaian Kompetensi</strong>
+              <template x-for="(el, idx) in selectedItem.Kompetensi" :key="idx">
+                <div class="topbar-actions" style="justify-content: space-between; margin-top: 6px;">
+                  <small x-text="el.elemen"></small>
+                  <span class="badge tabular-nums" :class="getSkorBadge(el.capaian)" x-text="el.capaian + '%'"></span>
+                </div>
+              </template>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="catatanTentorInput">Catatan Tentor</label>
+              <textarea
+                id="catatanTentorInput"
+                class="form-input"
+                rows="3"
+                placeholder="Tulis evaluasi atau saran belajar untuk siswa..."
+                x-model="catatanDraft"
+              ></textarea>
+            </div>
+
+            <div class="sabilajar-confirm-actions">
+              <button type="button" class="btn btn-outline" @click="closeDetail">Batal</button>
+              <button
+                type="button"
+                class="btn btn-navy"
+                :disabled="savingNote"
+                @click="simpanCatatan"
+                x-text="savingNote ? 'Menyimpan...' : 'Simpan Catatan'"
+              ></button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
