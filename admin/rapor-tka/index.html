@@ -164,32 +164,97 @@
 
     <!-- Modal Detail & Catatan Tentor -->
     <div class="sabilajar-modal-backdrop" x-show="selectedItem" @click.self="closeDetail">
-      <div class="sabilajar-modal-card" style="max-width: 600px;">
+      <div class="sabilajar-modal-card" style="max-width: 760px;">
         <div class="sabilajar-modal-header">
-          <h2 class="sabilajar-modal-title" x-text="selectedItem ? selectedItem.Nama_Siswa : 'Detail Rapor'"></h2>
+          <div>
+            <h2 class="sabilajar-modal-title" x-text="selectedItem ? selectedItem.Nama_Siswa : 'Detail Rapor'"></h2>
+            <small x-show="selectedItem" x-text="selectedItem ? ('NISN/Username: ' + (selectedItem.NISN_Username || '-') + ' · ' + (selectedItem.Paket_Ujian || '-')) : ''"></small>
+          </div>
           <button type="button" class="btn btn-outline" @click="closeDetail">Tutup</button>
         </div>
 
         <template x-if="selectedItem">
           <div>
-            <p style="margin: 0 0 8px;">
-              <strong x-text="selectedItem.Paket_Ujian"></strong>
-              <span x-show="selectedItem.Mapel" x-text="' · ' + selectedItem.Mapel"></span>
-            </p>
-            <p style="margin: 0 0 12px;" class="tabular-nums">
-              Skor Akademik: <strong x-text="selectedItem.Skor_Akademik"></strong>
-              · Benar: <span x-text="selectedItem.Benar"></span>
-              · Salah: <span x-text="selectedItem.Salah"></span>
-            </p>
-
-            <div x-show="selectedItem.Kompetensi && selectedItem.Kompetensi.length > 0" style="margin-bottom: 14px;">
-              <strong>Capaian Kompetensi</strong>
-              <template x-for="(el, idx) in selectedItem.Kompetensi" :key="idx">
-                <div class="topbar-actions" style="justify-content: space-between; margin-top: 6px;">
-                  <small x-text="el.elemen"></small>
-                  <span class="badge tabular-nums" :class="getSkorBadge(el.capaian)" x-text="el.capaian + '%'"></span>
+            <div class="card" style="background: var(--bg-canvas); margin-bottom: 14px; padding: 14px;">
+              <div class="topbar-actions" style="justify-content: space-between; align-items: center;">
+                <div>
+                  <div class="kpi-label">Skor Akademik</div>
+                  <div class="kpi-value tabular-nums" style="font-size: 26px;" x-text="selectedItem.Skor_Akademik + ' / 100'"></div>
                 </div>
-              </template>
+                <div style="text-align: right;" class="tabular-nums">
+                  <div><small>Benar: <strong x-text="selectedItem.Benar"></strong> · Salah: <strong x-text="selectedItem.Salah"></strong></small></div>
+                  <div x-show="selectedItem.Mapel"><small x-text="'Mapel: ' + selectedItem.Mapel"></small></div>
+                </div>
+              </div>
+              <div class="topbar-actions" style="margin-top: 12px; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-navy" @click="cetakPdf">Cetak / Simpan PDF</button>
+                <button type="button" class="btn btn-outline" @click="kirimWa">Kirim WA Orang Tua</button>
+                <a
+                  class="btn btn-outline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  x-show="selectedItem.Link_Laporan_CBT"
+                  :href="selectedItem.Link_Laporan_CBT"
+                >Buka PDF Asli CBT</a>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <strong style="display: block; margin-bottom: 8px; color: var(--brand-navy);">A. Capaian Kompetensi</strong>
+              <div x-show="kompetensiBersih.length === 0">
+                <small>Rincian capaian kompetensi belum tersedia.</small>
+              </div>
+              <div class="table-responsive" x-show="kompetensiBersih.length > 0">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Elemen & Indikator</th>
+                      <th style="width: 96px; text-align: right;">Capaian</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="(grup, gIdx) in kompetensiGrup" :key="gIdx">
+                      <tr style="background: var(--bg-canvas);">
+                        <td>
+                          <strong x-text="(gIdx + 1) + '. ' + grup.elemen"></strong>
+                          <template x-for="(ind, iIdx) in grup.items" :key="iIdx">
+                            <div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; padding-left: 12px;">
+                              <small x-text="ind.label"></small>
+                              <small class="tabular-nums" style="font-weight: 700;" x-text="ind.capaian + '%'"></small>
+                            </div>
+                          </template>
+                        </td>
+                        <td style="text-align: right; vertical-align: top;">
+                          <span class="badge tabular-nums" :class="getSkorBadge(grup.rata)" x-text="grup.rata + '%'"></span>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <strong style="display: block; margin-bottom: 8px; color: var(--brand-navy);">B. Analisis Capaian & Evaluasi</strong>
+              <div class="card" style="padding: 12px; background: var(--bg-canvas);">
+                <p style="margin: 0 0 8px; font-size: 13px;" x-text="ringkasanAnalisis"></p>
+                <div class="alert alert-success" style="margin-bottom: 8px; padding: 10px 12px; font-size: 13px;" x-show="kekuatanList.length > 0">
+                  <strong>Kekuatan Utama:</strong>
+                  <ul style="margin: 4px 0 0; padding-left: 18px;">
+                    <template x-for="(k, kIdx) in kekuatanList" :key="kIdx">
+                      <li x-text="k"></li>
+                    </template>
+                  </ul>
+                </div>
+                <div class="alert" style="margin-bottom: 0; padding: 10px 12px; font-size: 13px; background: var(--status-warning-bg); color: var(--text-main);" x-show="kelemahanList.length > 0">
+                  <strong>Perlu Ditingkatkan:</strong>
+                  <ul style="margin: 4px 0 0; padding-left: 18px;">
+                    <template x-for="(w, wIdx) in kelemahanList" :key="wIdx">
+                      <li x-text="w"></li>
+                    </template>
+                  </ul>
+                </div>
+              </div>
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
