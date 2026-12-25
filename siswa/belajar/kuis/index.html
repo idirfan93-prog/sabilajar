@@ -13,7 +13,9 @@
   <script src="/assets/js/core/config.js" defer></script>
   <script src="/assets/js/core/utils.js" defer></script>
   <script src="/assets/js/core/api.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="/assets/js/core/auth.js" defer></script>
+  <script src="/assets/js/core/ui.js" defer></script>
   <script src="/assets/js/pages/siswa/kuis.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
@@ -52,9 +54,9 @@
         <section class="hero-card" x-show="hasil" style="margin-bottom: 16px;">
           <div>Hasil Latihan Kamu</div>
           <div class="kpi-value tabular-nums" x-text="hasil ? ('Skor: ' + hasil.skor) : ''"></div>
-          <div x-text="hasil ? ('Benar ' + hasil.benar + ' dari ' + hasil.totalSoal + ' soal (Percobaan ke-' + hasil.percobaan + ')') : ''"></div>
+          <div x-text="hasil ? ('Benar ' + hasil.benar + ' dari ' + hasil.totalSoal + ' soal · Skor terbaik: ' + (hasil.skorTerbaik !== undefined ? hasil.skorTerbaik : hasil.skor) + ' (Percobaan ke-' + hasil.percobaan + ')') : ''"></div>
           <div class="topbar-actions" style="margin-top: 12px;">
-            <button type="button" class="btn btn-outline" @click="ulangiKuis">Coba Lagi</button>
+            <button type="button" class="btn btn-outline" @click="ulangiKuis">Coba Soal Acak Baru</button>
             <a href="/siswa/belajar" class="btn btn-accent">Kembali Belajar</a>
           </div>
         </section>
@@ -65,6 +67,14 @@
           <div class="empty-state-title">Belum Ada Soal Latihan</div>
           <p>Tentor belum menambahkan soal kuis untuk materi ini.</p>
           <a href="/siswa/belajar" class="btn btn-primary">Kembali ke Daftar Materi</a>
+        </div>
+
+        <div class="kuis-progress-bar" x-show="!loading && !hasil && soalList.length > 0">
+          <span class="tabular-nums" x-text="answeredCount + ' / ' + soalList.length + ' terjawab'"></span>
+          <div class="kuis-progress-track">
+            <div class="kuis-progress-fill" :style="'width:' + progressPercent + '%'"></div>
+          </div>
+          <span class="tabular-nums" x-text="progressPercent + '%'"></span>
         </div>
 
         <form @submit.prevent="submitKuis" x-show="!loading && soalList.length > 0">
