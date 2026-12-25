@@ -1,0 +1,21 @@
+html {
+  scroll-behavior: smooth;
+}
+
+.img-fallback-sage {
+  background: linear-gradient(145deg, #dcfce7 0%, #e6f4fe 55%, #f2efe9 100%);
+}
+
+.img-fallback-amber {
+  background: linear-gradient(145deg, #fef3c7 0%, #ffedd5 55%, #f2efe9 100%);
+}
+
+.faq-item.is-open .faq-icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
