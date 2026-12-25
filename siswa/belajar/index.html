@@ -49,8 +49,9 @@
       <main class="page-content">
         <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
 
-        <div class="form-group" style="max-width: 260px;" x-show="mapelOptions.length > 0">
-          <select class="form-select" x-model="filterMapel">
+        <div class="lms-filter-bar" x-show="materiList.length > 0">
+          <input type="search" class="form-input" placeholder="Cari judul atau bab materi..." x-model="searchQuery">
+          <select class="form-select" x-model="filterMapel" x-show="mapelOptions.length > 0">
             <option value="">Semua Mata Pelajaran</option>
             <template x-for="mp in mapelOptions" :key="mp">
               <option :value="mp" x-text="mp"></option>
@@ -70,15 +71,34 @@
             <article class="card">
               <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
                 <span class="badge badge-sky" x-text="m.Mapel"></span>
-                <span class="badge" :class="m.Status_Materi === 'selesai' ? 'badge-success' : 'badge-warning'" x-text="m.Status_Materi === 'selesai' ? 'Selesai' : 'Belum'"></span>
+                <span class="badge" :class="m.Status_Materi === 'selesai' ? 'badge-success' : 'badge-warning'" x-text="m.Status_Materi === 'selesai' ? 'Selesai' : 'Belum Selesai'"></span>
               </div>
               <h2 class="topbar-title" x-text="m.Judul_Materi"></h2>
-              <small x-text="(m.Bab_Topik || 'Umum') + ' · ' + getTipeLabel(m.Tipe_Konten)"></small>
-              <p x-text="m.Ringkasan || 'Buka materi lalu kerjakan latihan 5 soal untuk mengecek pemahamanmu.'"></p>
-              <div x-show="m.Skor_Kuis !== null" style="margin-bottom: 10px;">
-                <span class="badge badge-magenta tabular-nums" x-text="'Skor Kuis Terakhir: ' + m.Skor_Kuis"></span>
+              <small x-text="(m.Bab_Topik || 'Umum') + ' · ' + getTipeLabel(m.Tipe_Konten) + ' · ' + (m.Total_Soal || 0) + ' soal tersedia'"></small>
+              <p x-text="m.Ringkasan || 'Buka materi lalu kerjakan latihan soal untuk mengecek pemahamanmu.'"></p>
+
+              <div class="yt-embed-wrap" x-show="openVideoId === m.ID_Materi && getYoutubeEmbedUrl(m.URL_Konten)">
+                <iframe
+                  :src="openVideoId === m.ID_Materi ? getYoutubeEmbedUrl(m.URL_Konten) : ''"
+                  :title="m.Judul_Materi"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
               </div>
+
+              <div class="topbar-actions" x-show="m.Skor_Kuis !== null" style="margin-bottom: 10px;">
+                <span class="badge badge-magenta tabular-nums" x-text="'Skor Terbaik: ' + m.Skor_Kuis"></span>
+                <span class="badge badge-sky tabular-nums" x-show="m.Percobaan_Kuis > 0" x-text="m.Percobaan_Kuis + 'x latihan'"></span>
+              </div>
+
               <div class="topbar-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  x-show="m.Tipe_Konten === 'video' && getYoutubeEmbedUrl(m.URL_Konten)"
+                  @click="toggleVideo(m.ID_Materi)"
+                  x-text="openVideoId === m.ID_Materi ? 'Tutup Video' : 'Putar Video'"
+                ></button>
                 <a
                   class="btn btn-outline"
                   target="_blank"
@@ -88,9 +108,13 @@
                 >
                   Buka Materi
                 </a>
-                <a :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)" class="btn btn-primary">
-                  Latihan 5 Soal
-                </a>
+                <a
+                  :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)"
+                  class="btn btn-primary"
+                  x-show="(m.Total_Soal || 0) > 0"
+                  x-text="(m.Total_Soal || 0) >= 5 ? 'Latihan 5 Soal' : 'Latihan ' + m.Total_Soal + ' Soal'"
+                ></a>
+                <span class="badge badge-warning" x-show="(m.Total_Soal || 0) === 0">Belum ada kuis</span>
               </div>
             </article>
           </template>
