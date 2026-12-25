@@ -5,6 +5,8 @@ document.addEventListener('alpine:init', () => {
     filterMapel: '',
     searchQuery: '',
     openVideoId: '',
+    showReaderModal: false,
+    readerMateri: null,
     errorMessage: '',
     materiList: [],
 
@@ -70,6 +72,37 @@ document.addEventListener('alpine:init', () => {
 
     toggleVideo(idMateri) {
       this.openVideoId = this.openVideoId === idMateri ? '' : idMateri;
+    },
+
+    getExcerpt(raw) {
+      if (!raw) return 'Buka materi untuk membaca isi lengkap lalu kerjakan latihan soal.';
+      if (window.SabilajarEditor && typeof window.SabilajarEditor.stripToExcerpt === 'function') {
+        return window.SabilajarEditor.stripToExcerpt(raw, 140) || 'Buka materi untuk membaca isi lengkap lalu kerjakan latihan soal.';
+      }
+      const text = String(raw).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      return text.length > 140 ? text.slice(0, 140) + '...' : text;
+    },
+
+    getReaderHtml() {
+      if (!this.readerMateri || !this.readerMateri.Ringkasan) {
+        return '<p><em>Belum ada isi catatan materi.</em></p>';
+      }
+      return window.SabilajarEditor
+        ? window.SabilajarEditor.sanitizeHtml(this.readerMateri.Ringkasan)
+        : this.readerMateri.Ringkasan;
+    },
+
+    openReader(materi) {
+      this.readerMateri = materi;
+      this.showReaderModal = true;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+    },
+
+    closeReader() {
+      this.showReaderModal = false;
+      this.readerMateri = null;
     },
 
     logout() {
