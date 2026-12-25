@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="assets/css/landing.css">
   <script src="/assets/js/core/config.js" defer></script>
   <script src="/assets/js/core/utils.js" defer></script>
+  <script src="/assets/js/core/api.js" defer></script>
   <script src="/assets/js/core/auth.js" defer></script>
   <script src="https://unpkg.com/lucide@latest" defer></script>
 </head>
@@ -494,7 +495,7 @@
       <form id="formDaftar" class="p-6 space-y-4 overflow-y-auto">
         <div>
           <label for="inputNamaSiswa" class="block text-xs font-bold text-brand-ink mb-1.5">Nama Lengkap Siswa</label>
-          <input id="inputNamaSiswa" name="namaSiswa" type="text" required placeholder="Contoh: Abyan Surya Handana" class="w-full h-11 px-3.5 rounded-lg border border-brand-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
+          <input id="inputNamaSiswa" name="namaSiswa" type="text" required placeholder="Input nama siswa" class="w-full h-11 px-3.5 rounded-lg border border-brand-line text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -509,10 +510,9 @@
           <div>
             <label for="inputProgram" class="block text-xs font-bold text-brand-ink mb-1.5">Pilihan Program</label>
             <select id="inputProgram" name="program" class="w-full h-11 px-3 rounded-lg border border-brand-line text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
-              <option value="TKA Lengkap (MAT + BIN)">MAT + BIN</option>
-              <option value="Matematika TKA">Matematika</option>
-              <option value="Bahasa Indonesia TKA">B. Indonesia</option>
-              <option value="Tryout CBT Saja">Tryout CBT</option>
+              <option value="Matematika dan Bahasa Indonesia">Matematika dan Bahasa Indonesia</option>
+              <option value="Matematika">Matematika</option>
+              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
             </select>
           </div>
         </div>
@@ -527,7 +527,9 @@
           <input id="inputWa" name="noWa" type="tel" required placeholder="Contoh: 081234567890" class="w-full h-11 px-3.5 rounded-lg border border-brand-line text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-sky/25 focus:border-brand-sky">
         </div>
 
-        <button type="submit" class="w-full min-h-[48px] rounded-xl bg-brand-sky text-white text-sm font-bold hover:bg-[#0092c9] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">
+        <p id="daftarStatus" class="hidden text-xs font-semibold rounded-lg px-3 py-2"></p>
+
+        <button type="submit" id="btnSubmitDaftar" class="w-full min-h-[48px] rounded-xl bg-brand-sky text-white text-sm font-bold hover:bg-[#0092c9] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 disabled:opacity-60">
           <span>Kirim Pendaftaran ke WhatsApp</span>
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>

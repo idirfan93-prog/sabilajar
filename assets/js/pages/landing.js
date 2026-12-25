@@ -93,19 +93,49 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (formDaftar) {
-    formDaftar.addEventListener('submit', (e) => {
+    formDaftar.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btnSubmit = document.getElementById('btnSubmitDaftar');
+      const statusEl = document.getElementById('daftarStatus');
       const namaSiswa = document.getElementById('inputNamaSiswa').value.trim();
       const kelas = document.getElementById('inputKelas').value;
       const program = document.getElementById('inputProgram').value;
       const namaOrtu = document.getElementById('inputOrtu').value.trim();
       const noWa = document.getElementById('inputWa').value.trim();
 
+      if (btnSubmit) btnSubmit.disabled = true;
+      if (statusEl) {
+        statusEl.className = 'text-xs font-semibold rounded-lg px-3 py-2 bg-brand-skySoft text-brand-navy';
+        statusEl.textContent = 'Menyimpan data pendaftaran...';
+      }
+
+      let idDaftar = '';
+      if (window.SabilajarApi && typeof window.SabilajarApi.call === 'function') {
+        const res = await window.SabilajarApi.call(
+          'siswa.register',
+          {
+            Nama_Lengkap: namaSiswa,
+            Jenjang_Kelas: kelas,
+            Paket_Belajar: program,
+            Nama_Ortu: namaOrtu,
+            No_WA_Ortu: noWa
+          },
+          { skipAuthRedirect: true }
+        );
+        if (res && res.success && res.data && res.data.ID_Siswa) {
+          idDaftar = res.data.ID_Siswa;
+        } else if (statusEl) {
+          statusEl.className = 'text-xs font-semibold rounded-lg px-3 py-2 bg-brand-warningSoft text-amber-800';
+          statusEl.textContent = (res && res.message) || 'Pendaftaran belum tersimpan otomatis, namun tetap diteruskan ke WhatsApp.';
+        }
+      }
+
+      const barisId = idDaftar ? `• ID Pendaftaran: *${idDaftar}*\n` : '';
       const pesan = [
         `Assalamu'alaikum / Halo Admin *SABILAJAR*,`,
         `Saya ingin mendaftarkan ananda untuk mengikuti kelas/tryout:`,
         ``,
-        `• Nama Siswa: *${namaSiswa}*`,
+        `${barisId}• Nama Siswa: *${namaSiswa}*`,
         `• Kelas: ${kelas}`,
         `• Program: ${program}`,
         `• Orang Tua/Wali: ${namaOrtu}`,
@@ -117,6 +147,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const url = `https://wa.me/${UI_ASSETS.whatsappAdmin}?text=${encodeURIComponent(pesan)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
       formDaftar.reset();
+      if (btnSubmit) btnSubmit.disabled = false;
+      if (statusEl) {
+        statusEl.classList.add('hidden');
+        statusEl.textContent = '';
+      }
       closeModal();
     });
   }
