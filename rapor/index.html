@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Rapor TKA — SABILAJAR</title>
+  <link rel="stylesheet" href="../assets/css/rapor-publik.css">
+</head>
+<body>
+  <div class="rp-toolbar no-print" id="rpToolbar" hidden>
+    <div class="rp-toolbar-info">
+      <strong>Rapor TKA SABILAJAR</strong>
+      <small>Tekan tombol di kanan lalu pilih <b>Simpan sebagai PDF</b>.</small>
+    </div>
+    <button type="button" class="rp-btn-save" id="btnSimpanHp">Simpan ke HP (PDF)</button>
+  </div>
+
+  <main class="rp-wrapper">
+    <div id="rpLoading" class="rp-state">Memuat laporan rapor siswa...</div>
+    <div id="rpError" class="rp-state rp-error" hidden></div>
+    <article id="rpSheet" class="rp-sheet" hidden></article>
+  </main>
+
+  <script src="../assets/js/core/config.js"></script>
+  <script src="../assets/js/core/utils.js"></script>
+  <script src="../assets/js/core/api.js"></script>
+  <script src="../assets/js/pages/rapor-publik.js"></script>
+</body>
+</html>
