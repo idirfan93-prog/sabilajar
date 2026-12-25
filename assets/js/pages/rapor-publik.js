@@ -158,8 +158,39 @@
 
     const btn = document.getElementById('btnSimpanHp');
     if (btn) {
-      btn.addEventListener('click', () => {
-        window.print();
+      btn.addEventListener('click', async () => {
+        const sheet = document.getElementById('rpSheet');
+        if (!sheet) return;
+
+        if (typeof window.html2pdf !== 'function') {
+          window.print();
+          return;
+        }
+
+        const safeName = String(res.data.Nama_Siswa || 'Siswa')
+          .trim()
+          .replace(/[^a-zA-Z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Menyiapkan PDF...';
+
+        try {
+          await window.html2pdf().set({
+            margin: [8, 10, 8, 10],
+            filename: `Rapor-TKA-${safeName || 'Siswa'}.pdf`,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+          }).from(sheet).save();
+        } catch (err) {
+          window.print();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
       });
     }
   }
