@@ -5,6 +5,8 @@ document.addEventListener('alpine:init', () => {
     saving: false,
     showMateriForm: false,
     showKuisForm: false,
+    showPanduanModal: false,
+    panduanMateri: null,
     filterKelas: '',
     filterMapel: '',
     filterStatus: '',
@@ -26,6 +28,7 @@ document.addEventListener('alpine:init', () => {
       Tipe_Konten: 'video',
       URL_Konten: '',
       Ringkasan: '',
+      Panduan_Tentor: '',
       Urutan: 1,
       Status: 'terbit'
     },
