@@ -3,6 +3,8 @@ document.addEventListener('alpine:init', () => {
     user: null,
     loading: true,
     filterMapel: '',
+    searchQuery: '',
+    openVideoId: '',
     errorMessage: '',
     materiList: [],
 
@@ -41,8 +43,15 @@ document.addEventListener('alpine:init', () => {
     },
 
     get filteredMateri() {
-      if (!this.filterMapel) return this.materiList;
-      return this.materiList.filter((m) => String(m.Mapel) === this.filterMapel);
+      const q = this.searchQuery.trim().toLowerCase();
+      return this.materiList.filter((m) => {
+        if (this.filterMapel && String(m.Mapel) !== this.filterMapel) return false;
+        if (q) {
+          const hay = (String(m.Judul_Materi || '') + ' ' + String(m.Bab_Topik || '') + ' ' + String(m.Ringkasan || '')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
     },
 
     getTipeLabel(tipe) {
@@ -50,6 +59,17 @@ document.addEventListener('alpine:init', () => {
       if (tipe === 'pdf') return 'Modul PDF';
       if (tipe === 'link_cbt') return 'Link Tryout CBT';
       return 'Catatan';
+    },
+
+    getYoutubeEmbedUrl(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return '';
+      const match = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? ('https://www.youtube.com/embed/' + match[1]) : '';
+    },
+
+    toggleVideo(idMateri) {
+      this.openVideoId = this.openVideoId === idMateri ? '' : idMateri;
     },
 
     logout() {
