@@ -62,7 +62,7 @@
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="nisn">NISN (Kunci Sinkron CBT)</label>
-                <input id="nisn" type="text" class="form-input" x-model="form.NISN" required>
+                <input id="nisn" type="text" class="form-input" x-model="form.NISN" :required="form.Status === 'aktif'">
               </div>
               <div class="form-group">
                 <label class="form-label" for="nama">Nama Lengkap</label>
@@ -88,6 +88,9 @@
               <div class="form-group">
                 <label class="form-label" for="paket">Paket Belajar</label>
                 <select id="paket" class="form-select" x-model="form.Paket_Belajar">
+                  <option value="Matematika dan Bahasa Indonesia">Matematika dan Bahasa Indonesia</option>
+                  <option value="Matematika">Matematika</option>
+                  <option value="Bahasa Indonesia">Bahasa Indonesia</option>
                   <option value="Reguler">Reguler</option>
                   <option value="Privat">Privat</option>
                   <option value="Intensif TKA">Intensif TKA</option>
@@ -104,7 +107,9 @@
               <div class="form-group">
                 <label class="form-label" for="status">Status</label>
                 <select id="status" class="form-select" x-model="form.Status">
+                  <option value="calon">Calon</option>
                   <option value="aktif">Aktif</option>
+                  <option value="mundur">Mundur / Batal</option>
                   <option value="cuti">Cuti</option>
                   <option value="alumni">Alumni</option>
                 </select>
@@ -168,7 +173,7 @@
                     <td>
                       <span
                         class="badge"
-                        :class="s.Status === 'aktif' ? 'badge-success' : (s.Status === 'cuti' ? 'badge-warning' : 'badge-sky')"
+                        :class="s.Status === 'aktif' ? 'badge-success' : (s.Status === 'calon' ? 'badge-magenta' : (s.Status === 'mundur' ? 'badge-danger' : (s.Status === 'cuti' ? 'badge-warning' : 'badge-sky')))"
                         x-text="s.Status"
                       ></span>
                     </td>

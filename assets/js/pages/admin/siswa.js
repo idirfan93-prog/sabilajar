@@ -20,7 +20,7 @@ document.addEventListener('alpine:init', () => {
       Nama_Ortu: '',
       No_WA_Ortu: '',
       ID_Kelas: '',
-      Paket_Belajar: 'Reguler',
+      Paket_Belajar: 'Matematika dan Bahasa Indonesia',
       Status: 'aktif',
       Password_Awal: ''
     },
@@ -82,7 +82,7 @@ document.addEventListener('alpine:init', () => {
         Nama_Ortu: '',
         No_WA_Ortu: '',
         ID_Kelas: this.kelasList.length > 0 ? this.kelasList[0].ID_Kelas : '',
-        Paket_Belajar: 'Reguler',
+        Paket_Belajar: 'Matematika dan Bahasa Indonesia',
         Status: 'aktif',
         Password_Awal: ''
       };
@@ -100,7 +100,7 @@ document.addEventListener('alpine:init', () => {
         Nama_Ortu: siswa.Nama_Ortu || '',
         No_WA_Ortu: siswa.No_WA_Ortu || '',
         ID_Kelas: siswa.ID_Kelas || '',
-        Paket_Belajar: siswa.Paket_Belajar || 'Reguler',
+        Paket_Belajar: siswa.Paket_Belajar || 'Matematika dan Bahasa Indonesia',
         Status: siswa.Status || 'aktif',
         Password_Awal: ''
       };
@@ -114,8 +114,12 @@ document.addEventListener('alpine:init', () => {
     },
 
     async submitForm() {
-      if (!this.form.Nama_Lengkap.trim() || !this.form.NISN.trim()) {
-        this.errorMessage = 'Nama lengkap dan NISN wajib diisi.';
+      if (!this.form.Nama_Lengkap.trim()) {
+        this.errorMessage = 'Nama lengkap wajib diisi.';
+        return;
+      }
+      if (this.form.Status === 'aktif' && !this.form.NISN.trim()) {
+        this.errorMessage = 'NISN wajib diisi untuk siswa berstatus aktif.';
         return;
       }
       this.saving = true;

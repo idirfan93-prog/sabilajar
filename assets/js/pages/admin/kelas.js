@@ -72,13 +72,17 @@ document.addEventListener('alpine:init', () => {
     },
 
     openEdit(k) {
+      const cleanJam = (val) => {
+        const s = String(val || '').trim();
+        return /^\d{2}:\d{2}/.test(s) ? s.slice(0, 5) : '';
+      };
       this.form = {
         ID_Kelas: k.ID_Kelas || '',
         Nama_Kelas: k.Nama_Kelas || '',
         ID_Tentor: k.ID_Tentor || '',
         Hari: k.Hari || '',
-        Jam_Mulai: k.Jam_Mulai || '',
-        Jam_Selesai: k.Jam_Selesai || '',
+        Jam_Mulai: cleanJam(k.Jam_Mulai),
+        Jam_Selesai: cleanJam(k.Jam_Selesai),
         Ruangan: k.Ruangan || '',
         Tarif_Bulanan: Number(k.Tarif_Bulanan) || 0
       };
