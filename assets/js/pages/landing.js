@@ -98,6 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const btnSubmit = document.getElementById('btnSubmitDaftar');
       const statusEl = document.getElementById('daftarStatus');
       const namaSiswa = document.getElementById('inputNamaSiswa').value.trim();
+      const asalSekolah = document.getElementById('inputAsalSekolah').value.trim();
       const kelas = document.getElementById('inputKelas').value;
       const program = document.getElementById('inputProgram').value;
       const namaOrtu = document.getElementById('inputOrtu').value.trim();
@@ -115,6 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
           'siswa.register',
           {
             Nama_Lengkap: namaSiswa,
+            Asal_Sekolah: asalSekolah,
             Jenjang_Kelas: kelas,
             Paket_Belajar: program,
             Nama_Ortu: namaOrtu,
@@ -136,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Saya ingin mendaftarkan ananda untuk mengikuti kelas/tryout:`,
         ``,
         `${barisId}• Nama Siswa: *${namaSiswa}*`,
+        `• Asal Sekolah: ${asalSekolah}`,
         `• Kelas: ${kelas}`,
         `• Program: ${program}`,
         `• Orang Tua/Wali: ${namaOrtu}`,
