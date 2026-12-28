@@ -1,6 +1,8 @@
 .app-shell {
   display: flex;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .sidebar {
@@ -320,6 +322,8 @@
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .app-footer {
@@ -423,26 +427,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
   z-index: 120;
+  box-sizing: border-box;
 }
 
 .sabilajar-modal-card {
   width: 100%;
-  max-width: 480px;
-  max-height: 85vh;
+  max-width: min(480px, 100%);
+  max-height: 88vh;
   overflow-y: auto;
+  overflow-x: hidden;
   background: var(--bg-surface);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-md);
-  padding: 20px;
+  padding: 18px;
+  box-sizing: border-box;
 }
 
 .sabilajar-modal-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
@@ -454,6 +462,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .changelog-entry {
@@ -959,7 +969,10 @@
   font-size: 14px;
   line-height: 1.7;
   color: var(--text-main);
+  overflow-wrap: break-word;
   word-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .rich-content-render h3 {
@@ -1131,7 +1144,7 @@
   }
 
   .grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
