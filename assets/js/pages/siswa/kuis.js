@@ -62,6 +62,13 @@ document.addEventListener('alpine:init', () => {
       return 'PG Biasa';
     },
 
+    formatMath(val) {
+      if (window.SabilajarEditor && typeof window.SabilajarEditor.formatMath === 'function') {
+        return window.SabilajarEditor.formatMath(val);
+      }
+      return String(val || '');
+    },
+
     pilihJawaban(idKuis, opsi) {
       if (this.hasil) return;
       this.jawaban[idKuis] = opsi;

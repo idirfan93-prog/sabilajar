@@ -62,11 +62,69 @@
     }
   }
 
+  const UNICODE_FRACTIONS = {
+    '½': ['1', '2'], '⅓': ['1', '3'], '⅔': ['2', '3'],
+    '¼': ['1', '4'], '¾': ['3', '4'], '⅕': ['1', '5'],
+    '⅖': ['2', '5'], '⅗': ['3', '5'], '⅘': ['4', '5'],
+    '⅙': ['1', '6'], '⅚': ['5', '6'], '⅛': ['1', '8'],
+    '⅜': ['3', '8'], '⅝': ['5', '8'], '⅞': ['7', '8']
+  };
+
+  const SUPER_DIGITS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+  const SUB_DIGITS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+
+  function makeFracHtml(num, den) {
+    return '<span class="math-frac"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>';
+  }
+
+  function formatFractionsInText(escapedText) {
+    let out = String(escapedText || '');
+    out = out.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁄([₀₁₂₃₄₅₆₇₈₉]+)/g, (_, n, d) => {
+      const num = Array.from(n).map((c) => SUPER_DIGITS[c] || c).join('');
+      const den = Array.from(d).map((c) => SUB_DIGITS[c] || c).join('');
+      return makeFracHtml(num, den);
+    });
+    out = out.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, (ch) => {
+      const pair = UNICODE_FRACTIONS[ch];
+      return pair ? makeFracHtml(pair[0], pair[1]) : ch;
+    });
+    out = out.replace(/(^|[^\w/])(\d{1,3})\/(\d{1,3})(?=$|[^\w/])/g, (_, prefix, num, den) => {
+      return prefix + makeFracHtml(num, den);
+    });
+    return out;
+  }
+
+  function formatMath(raw) {
+    if (raw === null || raw === undefined || raw === '') return '';
+    return formatFractionsInText(escapeAttr(String(raw))).replace(/\n/g, '<br>');
+  }
+
+  function applyFractionsToContainer(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let current;
+    while ((current = walker.nextNode())) {
+      const parent = current.parentElement;
+      if (!parent) continue;
+      if (parent.closest('a, code, pre, script, style, .math-frac')) continue;
+      if (/[\/⁄½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(current.nodeValue)) {
+        nodes.push(current);
+      }
+    }
+    nodes.forEach((node) => {
+      const formatted = formatFractionsInText(escapeAttr(node.nodeValue));
+      if (formatted.indexOf('math-frac') === -1) return;
+      const span = document.createElement('span');
+      span.innerHTML = formatted;
+      node.replaceWith(...span.childNodes);
+    });
+  }
+
   function sanitizeHtml(raw) {
     const input = jsonToHtml(raw);
     if (!input) return '';
     if (!/<[a-z][\s\S]*>/i.test(input)) {
-      return escapeAttr(input).replace(/\n/g, '<br>');
+      return formatMath(input);
     }
     const template = document.createElement('template');
     template.innerHTML = input;
@@ -79,6 +137,7 @@
         }
       });
     });
+    applyFractionsToContainer(template.content);
     return template.innerHTML;
   }
 
@@ -132,6 +191,7 @@
     extractYoutubeId,
     compressImage,
     sanitizeHtml,
+    formatMath,
     buildUrlEmbedHtml,
     insertHtmlAtCursor,
     exec,

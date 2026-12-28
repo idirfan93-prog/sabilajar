@@ -57,9 +57,13 @@
       <main class="page-content">
         <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
 
-        <section class="card" x-show="showMateriForm" style="margin-bottom: 16px;">
-          <h2 class="topbar-title" x-text="materiForm.ID_Materi ? 'Edit Materi LMS' : 'Tambah Materi LMS'"></h2>
-          <form @submit.prevent="submitMateri" style="margin-top: 16px;">
+        <div class="sabilajar-modal-backdrop" x-show="showMateriForm" @click.self="showMateriForm = false">
+          <div class="sabilajar-modal-card modal-wide" role="dialog" aria-modal="true">
+            <div class="sabilajar-modal-header">
+              <h2 class="sabilajar-modal-title" x-text="materiForm.ID_Materi ? 'Edit Materi LMS' : 'Tambah Materi LMS'"></h2>
+              <button type="button" class="icon-info-btn" @click="showMateriForm = false" aria-label="Tutup"><i data-lucide="x"></i></button>
+            </div>
+            <form @submit.prevent="submitMateri" style="margin-top: 12px;">
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="mKelas">Kelas</label>
@@ -198,7 +202,8 @@
               <button type="button" class="btn btn-outline" @click="showMateriForm = false">Batal</button>
             </div>
           </form>
-        </section>
+          </div>
+        </div>
 
         <section class="card" x-show="showKuisForm" style="margin-bottom: 16px;">
           <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 12px;">

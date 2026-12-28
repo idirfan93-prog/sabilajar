@@ -350,3 +350,33 @@ button:focus-visible {
   padding: 4px 10px;
   font-size: 12px;
 }
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 2px;
+  font-size: 0.88em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.math-frac .num {
+  padding: 0 3px 1px;
+  border-bottom: 1.5px solid currentColor;
+  width: 100%;
+  text-align: center;
+}
+
+.math-frac .den {
+  padding: 1px 3px 0;
+  width: 100%;
+  text-align: center;
+}
+
+.sabilajar-modal-card.modal-wide {
+  max-width: 820px;
+  max-height: 90vh;
+  overflow-y: auto;
+}

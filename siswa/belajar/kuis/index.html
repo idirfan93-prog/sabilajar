@@ -16,6 +16,7 @@
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="/assets/js/core/auth.js" defer></script>
   <script src="/assets/js/core/ui.js" defer></script>
+  <script src="/assets/js/core/editor.js" defer></script>
   <script src="/assets/js/pages/siswa/kuis.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
@@ -93,26 +94,26 @@
                 ></span>
               </div>
 
-              <p><strong x-text="q.Pertanyaan"></strong></p>
+              <p><strong x-html="formatMath(q.Pertanyaan)"></strong></p>
 
               <div x-show="q.Gambar_URL" style="margin-bottom: 12px;">
                 <img :src="q.Gambar_URL" alt="Gambar soal" style="max-width: 100%; border-radius: 8px;">
               </div>
 
               <div class="grid-2" x-show="!q.Tipe_Soal || q.Tipe_Soal === 'pg'">
-                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'A' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'A')" x-text="'A. ' + q.Opsi_A"></button>
-                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'B' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'B')" x-text="'B. ' + q.Opsi_B"></button>
-                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'C' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'C')" x-text="'C. ' + q.Opsi_C"></button>
-                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'D' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'D')" x-text="'D. ' + q.Opsi_D"></button>
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'A' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'A')" x-html="'A. ' + formatMath(q.Opsi_A)"></button>
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'B' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'B')" x-html="'B. ' + formatMath(q.Opsi_B)"></button>
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'C' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'C')" x-html="'C. ' + formatMath(q.Opsi_C)"></button>
+                <button type="button" class="btn" :class="jawaban[q.ID_Kuis] === 'D' ? 'btn-navy' : 'btn-outline'" @click="pilihJawaban(q.ID_Kuis, 'D')" x-html="'D. ' + formatMath(q.Opsi_D)"></button>
               </div>
 
               <div x-show="q.Tipe_Soal === 'mcma'">
                 <p style="margin: 0 0 8px; font-size: 13px; color: var(--text-muted);">Pilih semua jawaban yang benar (bisa lebih dari satu).</p>
                 <div class="grid-2">
-                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'A') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'A')" x-text="(isMcmaSelected(q.ID_Kuis, 'A') ? '✓ ' : '') + 'A. ' + q.Opsi_A"></button>
-                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'B') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'B')" x-text="(isMcmaSelected(q.ID_Kuis, 'B') ? '✓ ' : '') + 'B. ' + q.Opsi_B"></button>
-                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'C') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'C')" x-text="(isMcmaSelected(q.ID_Kuis, 'C') ? '✓ ' : '') + 'C. ' + q.Opsi_C"></button>
-                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'D') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'D')" x-text="(isMcmaSelected(q.ID_Kuis, 'D') ? '✓ ' : '') + 'D. ' + q.Opsi_D"></button>
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'A') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'A')" x-html="(isMcmaSelected(q.ID_Kuis, 'A') ? '✓ ' : '') + 'A. ' + formatMath(q.Opsi_A)"></button>
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'B') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'B')" x-html="(isMcmaSelected(q.ID_Kuis, 'B') ? '✓ ' : '') + 'B. ' + formatMath(q.Opsi_B)"></button>
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'C') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'C')" x-html="(isMcmaSelected(q.ID_Kuis, 'C') ? '✓ ' : '') + 'C. ' + formatMath(q.Opsi_C)"></button>
+                  <button type="button" class="btn" :class="isMcmaSelected(q.ID_Kuis, 'D') ? 'btn-navy' : 'btn-outline'" @click="toggleMcma(q.ID_Kuis, 'D')" x-html="(isMcmaSelected(q.ID_Kuis, 'D') ? '✓ ' : '') + 'D. ' + formatMath(q.Opsi_D)"></button>
                 </div>
               </div>
 
@@ -128,7 +129,7 @@
                   <tbody>
                     <template x-for="(row, rIdx) in (q.Kategori_Data && q.Kategori_Data.rows ? q.Kategori_Data.rows : [])" :key="rIdx">
                       <tr>
-                        <td x-text="row.teks"></td>
+                        <td x-html="formatMath(row.teks)"></td>
                         <td class="kat-col">
                           <button type="button" class="kat-pick-btn" :class="getKategoriPick(q.ID_Kuis, rIdx) === 'A' ? 'active' : ''" @click="pilihKategori(q.ID_Kuis, rIdx, 'A')">Pilih</button>
                         </td>
@@ -144,7 +145,7 @@
               <div class="alert alert-success" style="margin-top: 12px;" x-show="hasil && getPembahasan(q.ID_Kuis)">
                 <div><strong>Jawaban Kamu:</strong> <span x-text="getPembahasan(q.ID_Kuis) ? getPembahasan(q.ID_Kuis).Jawaban_Siswa : '-'"></span></div>
                 <div><strong>Kunci Jawaban:</strong> <span x-text="getPembahasan(q.ID_Kuis) ? getPembahasan(q.ID_Kuis).Kunci : ''"></span></div>
-                <div x-show="getPembahasan(q.ID_Kuis) && getPembahasan(q.ID_Kuis).Pembahasan" x-text="getPembahasan(q.ID_Kuis).Pembahasan"></div>
+                <div x-show="getPembahasan(q.ID_Kuis) && getPembahasan(q.ID_Kuis).Pembahasan" x-html="formatMath(getPembahasan(q.ID_Kuis).Pembahasan)"></div>
               </div>
             </article>
           </template>
