@@ -354,38 +354,40 @@
           </div>
 
           <div class="table-wrap" x-show="!loading && filteredMateri.length > 0">
-            <table class="data-table">
+            <table class="data-table lms-table">
               <thead>
                 <tr>
-                  <th>Urutan</th>
-                  <th>Judul & Bab</th>
-                  <th>Kelas</th>
-                  <th>Mapel</th>
-                  <th>Soal</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
+                  <th class="lms-col-urut">Urutan</th>
+                  <th class="lms-col-judul">Judul & Bab</th>
+                  <th class="lms-col-kelas">Kelas</th>
+                  <th class="lms-col-mapel">Mapel</th>
+                  <th class="lms-col-soal">Soal</th>
+                  <th class="lms-col-status">Status</th>
+                  <th class="lms-col-aksi">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 <template x-for="m in filteredMateri" :key="m.ID_Materi">
                   <tr>
-                    <td class="tabular-nums" x-text="m.Urutan"></td>
-                    <td>
+                    <td class="tabular-nums lms-col-urut" x-text="m.Urutan"></td>
+                    <td class="lms-col-judul">
                       <strong x-text="m.Judul_Materi"></strong>
-                      <div x-text="m.Bab_Topik || '-'"></div>
+                      <div style="font-size:13px; color:var(--text-muted);" x-text="m.Bab_Topik || '-'"></div>
                     </td>
-                    <td x-text="getNamaKelas(m.ID_Kelas)"></td>
-                    <td x-text="m.Mapel"></td>
-                    <td class="tabular-nums" x-text="(m.Total_Soal || 0) + ' soal'"></td>
-                    <td>
-                      <span class="badge" :class="m.Status === 'terbit' ? 'badge-success' : 'badge-warning'" x-text="m.Status"></span>
+                    <td class="lms-col-kelas" x-text="getNamaKelas(m.ID_Kelas)"></td>
+                    <td class="lms-col-mapel" x-text="m.Mapel"></td>
+                    <td class="tabular-nums lms-col-soal" x-text="(m.Total_Soal || 0) + ' soal'"></td>
+                    <td class="lms-col-status">
+                      <span class="badge badge-cap" :class="m.Status === 'terbit' ? 'badge-success' : 'badge-warning'" x-text="m.Status"></span>
                     </td>
-                    <td class="topbar-actions">
-                      <button type="button" class="btn btn-outline" x-show="m.Panduan_Tentor" @click="openPanduan(m)">Panduan</button>
-                      <a class="btn btn-outline" target="_blank" rel="noopener noreferrer" x-show="m.URL_Konten" :href="m.URL_Konten">Link</a>
-                      <button type="button" class="btn btn-outline" @click="openEditMateri(m)">Edit</button>
-                      <button type="button" class="btn btn-accent" @click="openKuis(m)">Kuis</button>
-                      <button type="button" class="btn btn-danger" @click="deleteMateri(m)">Hapus</button>
+                    <td class="lms-col-aksi">
+                      <div class="lms-action-group">
+                        <button type="button" class="btn btn-navy btn-xs" x-show="m.Panduan_Tentor" @click="openPanduan(m)">Panduan</button>
+                        <button type="button" class="btn btn-accent btn-xs" @click="openKuis(m)">Kuis</button>
+                        <a class="btn btn-outline btn-icon" target="_blank" rel="noopener noreferrer" x-show="m.URL_Konten" :href="m.URL_Konten" title="Buka Tautan" aria-label="Buka Tautan"><i data-lucide="external-link"></i></a>
+                        <button type="button" class="btn btn-outline btn-icon" @click="openEditMateri(m)" title="Edit Materi" aria-label="Edit Materi"><i data-lucide="pencil"></i></button>
+                        <button type="button" class="btn btn-danger btn-icon" @click="deleteMateri(m)" title="Hapus Materi" aria-label="Hapus Materi"><i data-lucide="x"></i></button>
+                      </div>
                     </td>
                   </tr>
                 </template>

@@ -384,3 +384,58 @@ button:focus-visible {
   max-height: 90vh;
   overflow-y: auto;
 }
+
+.lms-table th,
+.lms-table td {
+  vertical-align: middle;
+}
+
+.lms-col-urut {
+  width: 72px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.lms-col-judul {
+  min-width: 240px;
+}
+
+.lms-col-kelas,
+.lms-col-mapel,
+.lms-col-soal,
+.lms-col-status {
+  white-space: nowrap;
+}
+
+.lms-col-soal,
+.lms-col-status {
+  text-align: center;
+}
+
+.lms-col-aksi {
+  width: 250px;
+  white-space: nowrap;
+}
+
+.lms-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.btn-icon .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.badge-cap {
+  text-transform: capitalize;
+}

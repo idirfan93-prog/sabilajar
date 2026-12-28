@@ -61,6 +61,9 @@ document.addEventListener('alpine:init', () => {
       if (resKelas.success && Array.isArray(resKelas.data)) {
         this.kelasList = resKelas.data;
       }
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
     },
 
     get filteredMateri() {
