@@ -7,6 +7,8 @@ document.addEventListener('alpine:init', () => {
     showKuisForm: false,
     showPanduanModal: false,
     panduanMateri: null,
+    showPreviewModal: false,
+    previewMateri: null,
     ringkasanMode: 'compose',
     panduanMode: 'compose',
     uploadingEditorKey: '',
@@ -241,6 +243,19 @@ document.addEventListener('alpine:init', () => {
       if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
         this.$nextTick(() => window.SabilajarUI.refreshIcons());
       }
+    },
+
+    openPreviewMateri(m) {
+      this.previewMateri = m;
+      this.showPreviewModal = true;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+    },
+
+    closePreviewMateri() {
+      this.showPreviewModal = false;
+      this.previewMateri = null;
     },
 
     async submitMateri() {
