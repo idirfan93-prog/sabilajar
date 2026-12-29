@@ -204,12 +204,13 @@
                 >
                   Tautan Asli
                 </a>
-                <a
+                                <a
                   :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)"
-                  class="btn btn-primary"
+                  class="btn btn-outline"
                   x-show="(m.Total_Soal || 0) > 0"
                   x-text="(m.Total_Soal || 0) >= 5 ? 'Latihan 5 Soal' : 'Latihan ' + m.Total_Soal + ' Soal'"
                 ></a>
+
                 <span class="badge badge-warning" x-show="(m.Total_Soal || 0) === 0">Belum ada kuis</span>
                             </div>
             </article>
