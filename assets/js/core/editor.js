@@ -269,6 +269,59 @@
     notifyEditorInput(editorEl);
   }
 
+  function replaceSelectedImage(btnEl) {
+    if (!selectedImg || !selectedEditor) return;
+    const targetImg = selectedImg;
+    const targetEditor = selectedEditor;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!window.SabilajarApi || typeof window.SabilajarApi.call !== 'function') {
+        alert('Koneksi API unggah gambar belum tersedia.');
+        return;
+      }
+
+      const originalLabel = btnEl ? btnEl.textContent : '⇄ Ganti Gambar';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Mengunggah...';
+      }
+
+      try {
+        const compressed = await compressImage(file, 1000, 0.8);
+        const res = await window.SabilajarApi.call('kuis.uploadImage', {
+          base64: compressed.base64,
+          mimeType: compressed.mimeType,
+          fileName: compressed.fileName
+        });
+
+        if (!res || !res.success || !res.data || !res.data.url) {
+          throw new Error((res && res.message) || 'Gagal mengunggah gambar baru.');
+        }
+
+        targetImg.setAttribute('src', res.data.url);
+        notifyEditorInput(targetEditor);
+        targetImg.addEventListener('load', () => {
+          positionImageToolbar();
+        }, { once: true });
+        setTimeout(positionImageToolbar, 150);
+      } catch (err) {
+        alert(err.message || 'Gagal mengganti gambar.');
+      } finally {
+        if (btnEl && document.body.contains(btnEl)) {
+          btnEl.disabled = false;
+          btnEl.textContent = originalLabel;
+        }
+      }
+    });
+
+    input.click();
+  }
+
   function showImageToolbar(imgEl, editorEl) {
     hideImageToolbar();
     selectedImg = imgEl;
@@ -280,6 +333,7 @@
     imgToolbar.innerHTML =
       '<button type="button" class="editor-img-toolbar-btn" data-img-act="up" title="Geser gambar ke atas">↑ Naik</button>' +
       '<button type="button" class="editor-img-toolbar-btn" data-img-act="down" title="Geser gambar ke bawah">↓ Turun</button>' +
+      '<button type="button" class="editor-img-toolbar-btn" data-img-act="replace" title="Ganti gambar di posisi ini">⇄ Ganti Gambar</button>' +
       '<button type="button" class="editor-img-toolbar-btn is-danger" data-img-act="delete" title="Hapus gambar">Hapus</button>';
 
     imgToolbar.addEventListener('click', (e) => {
@@ -290,6 +344,7 @@
       const act = btn.getAttribute('data-img-act');
       if (act === 'up') moveSelectedImage('up');
       if (act === 'down') moveSelectedImage('down');
+      if (act === 'replace') replaceSelectedImage(btn);
       if (act === 'delete') removeSelectedImage();
     });
 
