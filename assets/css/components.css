@@ -51,12 +51,8 @@
   transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
 }
 
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .btn-primary {
+
   background: var(--brand-sky);
   color: #ffffff;
 }
@@ -950,10 +946,10 @@ button:focus-visible {
     min-height: 260px;
   }
 
-  .lms-view-actions {
-    flex-wrap: wrap;
+    .lms-view-actions {
     gap: 8px;
   }
+
 
   .lms-view-actions .topbar-actions {
     width: auto;
