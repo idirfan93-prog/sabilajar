@@ -177,6 +177,133 @@
     sidebar.appendChild(footer);
   }
 
+  function getInitials(name) {
+    const parts = String(name || 'U').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'U';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function getRoleLabel(user) {
+    if (!user) return 'Pengguna';
+    if (user.role === 'admin') return 'Administrator';
+    if (user.role === 'tentor') return 'Tentor';
+    if (user.role === 'siswa') {
+      const kelas = user.kelas || user.nama_kelas || user.Nama_Kelas || '';
+      return kelas ? 'Siswa · ' + kelas : 'Siswa';
+    }
+    return String(user.role || 'Pengguna');
+  }
+
+  function injectSidebarProfile(user) {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar || !user) return;
+    if (sidebar.querySelector('.sidebar-profile')) return;
+
+    const brand = sidebar.querySelector('.sidebar-brand');
+    const name = user.nama || user.nama_lengkap || user.Nama || user.username || 'Akun Saya';
+    const roleLabel = getRoleLabel(user);
+    const initials = getInitials(name);
+
+    const profileEl = document.createElement(user.role === 'siswa' ? 'a' : 'div');
+    profileEl.className = 'sidebar-profile';
+    if (user.role === 'siswa') {
+      profileEl.href = '/siswa/profil';
+    }
+    profileEl.innerHTML =
+      '<div class="sidebar-avatar">' + escapeHtml(initials) + '</div>' +
+      '<div class="sidebar-profile-info">' +
+      '<div class="sidebar-profile-name">' + escapeHtml(name) + '</div>' +
+      '<div class="sidebar-profile-role">' + escapeHtml(roleLabel) + '</div>' +
+      '</div>';
+
+    if (brand && brand.nextSibling) {
+      sidebar.insertBefore(profileEl, brand.nextSibling);
+    } else {
+      sidebar.insertBefore(profileEl, sidebar.firstChild);
+    }
+  }
+
+  function groupSidebarNav(user) {
+    const nav = document.querySelector('.sidebar-nav');
+    if (!nav || nav.dataset.grouped === '1') return;
+
+    const links = Array.from(nav.querySelectorAll('a.nav-link'));
+    if (links.length === 0) return;
+
+    const role = user && user.role ? user.role : '';
+    const groupsByRole = {
+      admin: [
+        { title: 'Utama', hrefs: ['/admin'] },
+        { title: 'Akademik & LMS', hrefs: ['/admin/siswa', '/admin/tentor', '/admin/kelas', '/admin/lms', '/admin/rapor-tka'] },
+        { title: 'Operasional', hrefs: ['/admin/keuangan', '/admin/masukan', '/admin/akun'] }
+      ],
+      tentor: [
+        { title: 'Utama', hrefs: ['/tentor'] },
+        { title: 'Pembelajaran', hrefs: ['/tentor/absensi', '/tentor/lms', '/tentor/rapor'] },
+        { title: 'Honor', hrefs: ['/tentor/honor'] }
+      ],
+      siswa: [
+        { title: 'Menu Belajar', hrefs: ['/siswa', '/siswa/belajar', '/siswa/rapor'] },
+        { title: 'Akun Saya', hrefs: ['/siswa/profil'] }
+      ]
+    };
+
+    const defs = groupsByRole[role];
+    if (!defs) return;
+
+    const used = new Set();
+    const frag = document.createDocumentFragment();
+
+    defs.forEach((group) => {
+      const matched = [];
+      group.hrefs.forEach((href) => {
+        const found = links.find((a) => (a.getAttribute('href') || '') === href);
+        if (found && !used.has(found)) {
+          used.add(found);
+          matched.push(found);
+        }
+      });
+
+      if (matched.length === 0) return;
+
+      const section = document.createElement('div');
+      section.className = 'nav-section';
+
+      const title = document.createElement('div');
+      title.className = 'nav-section-title';
+      title.textContent = group.title;
+
+      const list = document.createElement('div');
+      list.className = 'nav-section-list';
+
+      matched.forEach((a) => list.appendChild(a));
+
+      section.appendChild(title);
+      section.appendChild(list);
+      frag.appendChild(section);
+    });
+
+    const leftovers = links.filter((a) => !used.has(a));
+    if (leftovers.length > 0) {
+      const section = document.createElement('div');
+      section.className = 'nav-section';
+      const title = document.createElement('div');
+      title.className = 'nav-section-title';
+      title.textContent = 'Lainnya';
+      const list = document.createElement('div');
+      list.className = 'nav-section-list';
+      leftovers.forEach((a) => list.appendChild(a));
+      section.appendChild(title);
+      section.appendChild(list);
+      frag.appendChild(section);
+    }
+
+    nav.innerHTML = '';
+    nav.appendChild(frag);
+    nav.dataset.grouped = '1';
+  }
+
   function enhanceNavIcons() {
     const iconMap = {
       '/admin': 'layout-dashboard',
@@ -199,13 +326,14 @@
       '/siswa/profil': 'user'
     };
 
-        document.querySelectorAll('.sidebar-nav a.nav-link, .bottom-nav a.bottom-nav-item').forEach((a) => {
+    document.querySelectorAll('.sidebar-nav a.nav-link, .bottom-nav a.bottom-nav-item').forEach((a) => {
       if (a.querySelector('[data-lucide], svg')) return;
       const href = a.getAttribute('href') || '';
       const iconName = iconMap[href];
       if (!iconName) return;
       const label = a.textContent.trim();
-      a.innerHTML = '<i data-lucide="' + iconName + '"></i><span>' + escapeHtml(label) + '</span>';
+      const chevron = a.classList.contains('nav-link') ? '<i data-lucide="chevron-right" class="nav-chevron"></i>' : '';
+      a.innerHTML = '<i data-lucide="' + iconName + '"></i><span>' + escapeHtml(label) + '</span>' + chevron;
     });
   }
 
@@ -796,8 +924,10 @@
     if (checkAppVersionRefresh()) return;
     const user = window.SabilajarAuth ? window.SabilajarAuth.getUser() : null;
     injectFavicon();
-    enhanceNavIcons();
+    injectSidebarProfile(user);
     injectSidebarVersion(user);
+    enhanceNavIcons();
+    groupSidebarNav(user);
     injectMobileDrawer();
     initOfflineBanner();
     refreshIcons();
