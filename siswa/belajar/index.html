@@ -158,11 +158,14 @@
           <template x-for="m in filteredMateri" :key="m.ID_Materi">
             <article class="card">
               <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
-                <span class="badge badge-sky" x-text="m.Mapel"></span>
+                <div class="badge-row">
+                  <span class="badge badge-sky" x-text="m.Mapel"></span>
+                  <span class="badge badge-level" x-show="getLevelLabel(m.Judul_Materi)" x-text="getLevelLabel(m.Judul_Materi)"></span>
+                </div>
                 <span class="badge" :class="m.Status_Materi === 'selesai' ? 'badge-success' : 'badge-warning'" x-text="m.Status_Materi === 'selesai' ? 'Selesai' : 'Belum Selesai'"></span>
               </div>
-              <h2 class="topbar-title" x-text="m.Judul_Materi"></h2>
-              <small x-text="(m.Bab_Topik || 'Umum') + ' · ' + (m.Total_Soal || 0) + ' soal tersedia'"></small>
+              <h2 class="topbar-title" x-text="getCleanJudul(m.Judul_Materi)"></h2>
+              <small x-text="(getCleanBab(m.Bab_Topik) || 'Umum') + ' · ' + (m.Total_Soal || 0) + ' soal tersedia'"></small>
               <p x-text="getExcerpt(m.Ringkasan)"></p>
 
               <div class="yt-embed-wrap" x-show="openVideoId === m.ID_Materi && getYoutubeEmbedUrl(m.URL_Konten)">
@@ -227,12 +230,16 @@
     <div class="sabilajar-modal-backdrop" x-show="showReaderModal" @click.self="closeReader()">
       <div class="sabilajar-modal-card" role="dialog" aria-modal="true" style="max-width:720px;">
         <div class="sabilajar-modal-header">
-          <div>
-            <span class="badge badge-sky" x-text="readerMateri ? readerMateri.Mapel : ''"></span>
-            <h2 class="sabilajar-modal-title" style="margin-top:6px;" x-text="readerMateri ? readerMateri.Judul_Materi : ''"></h2>
+          <div style="min-width: 0; flex: 1;">
+            <div class="badge-row">
+              <span class="badge badge-sky" x-text="readerMateri ? readerMateri.Mapel : ''"></span>
+              <span class="badge badge-level" x-show="readerMateri && getLevelLabel(readerMateri.Judul_Materi)" x-text="readerMateri ? getLevelLabel(readerMateri.Judul_Materi) : ''"></span>
+            </div>
+            <h2 class="reader-modal-title" x-text="readerMateri ? getCleanJudul(readerMateri.Judul_Materi) : ''"></h2>
           </div>
           <button type="button" class="icon-info-btn" @click="closeReader()" aria-label="Tutup"><i data-lucide="x"></i></button>
         </div>
+        <hr class="reader-modal-divider">
 
         <div class="yt-embed-wrap" x-show="readerMateri && getYoutubeEmbedUrl(readerMateri.URL_Konten)">
           <iframe

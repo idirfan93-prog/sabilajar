@@ -632,11 +632,11 @@ button:focus-visible {
 
 .rich-content-render h3 {
   margin: 22px 0 10px;
-  padding: 6px 0 6px 10px;
+  padding: 4px 0 6px 10px;
   border-left: 3.5px solid var(--brand-sky);
   border-bottom: 1px solid var(--border-color);
-  font-size: 15.5px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--brand-navy);
   line-height: 1.35;
 }
@@ -720,4 +720,39 @@ button:focus-visible {
 .grid-2 .card .topbar-actions .btn {
   flex: 1;
   white-space: nowrap;
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge-level {
+  background: var(--bg-canvas);
+  color: var(--brand-navy);
+  border: 1px solid var(--border-color);
+  font-weight: 700;
+}
+
+.reader-modal-title {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--brand-navy);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.reader-modal-divider {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin: 14px 0 16px;
+}
+
+@media (max-width: 768px) {
+  .reader-modal-title {
+    font-size: 18px;
+  }
 }

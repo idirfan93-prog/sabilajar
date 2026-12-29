@@ -64,6 +64,19 @@ document.addEventListener('alpine:init', () => {
       return { key: 'umum', label: 'Umum', order: 10 };
     },
 
+    getLevelLabel(judul) {
+      const match = String(judul || '').trim().match(/^\[([^\]]+)\]/);
+      return match ? match[1].trim() : '';
+    },
+
+    getCleanJudul(judul) {
+      return String(judul || '').replace(/^\[[^\]]+\]\s*/, '').trim();
+    },
+
+    getCleanBab(babTopik) {
+      return String(babTopik || '').replace(/^\[[^\]]+\]\s*/, '').trim();
+    },
+
     get elemenList() {
       const map = {};
       this.materiList.forEach((m) => {
