@@ -822,11 +822,17 @@ button:focus-visible {
 
 .lms-view-header-left {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 12px;
   min-width: 0;
   flex: 1 1 260px;
 }
+
+.lms-view-header-left > .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 
 .lms-view-title-wrap {
   min-width: 0;
@@ -916,6 +922,17 @@ button:focus-visible {
   .lms-view-header {
     align-items: stretch;
   }
+
+  .lms-view-header-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .lms-view-title-wrap {
+    width: 100%;
+  }
+
 
   .lms-view-tabs {
     width: 100%;
