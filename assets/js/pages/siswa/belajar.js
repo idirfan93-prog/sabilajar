@@ -1,7 +1,8 @@
 document.addEventListener('alpine:init', () => {
   Alpine.data('siswaBelajar', () => ({
     user: null,
-    loading: true,
+        loading: true,
+    activeSection: 'hub',
     filterMapel: '',
     searchQuery: '',
     openVideoId: '',
@@ -15,7 +16,11 @@ document.addEventListener('alpine:init', () => {
       if (!user) return;
       this.user = user;
       this.loadMateri();
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
     },
+
 
     async loadMateri() {
       this.errorMessage = '';
@@ -100,12 +105,37 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    closeReader() {
+        closeReader() {
       this.showReaderModal = false;
       this.readerMateri = null;
     },
 
+    openSection(section) {
+      this.activeSection = section;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    backToHub() {
+      this.activeSection = 'hub';
+      this.openVideoId = '';
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    notifyComingSoon(namaFitur) {
+      const msg = namaFitur + ' sedang dalam pengembangan. Yuk belajar lewat Materi & Kuis dulu!';
+      if (window.SabilajarUI && typeof window.SabilajarUI.toast === 'function') {
+        window.SabilajarUI.toast(msg, 'info');
+      }
+    },
+
     logout() {
+
       window.SabilajarAuth.logout();
     }
   }));

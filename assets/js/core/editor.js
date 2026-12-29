@@ -179,13 +179,14 @@
     document.execCommand(cmd, false, value || null);
   }
 
-  function stripToExcerpt(raw, maxLen) {
+    function stripToExcerpt(raw, maxLen) {
     const tmp = document.createElement('div');
-    tmp.innerHTML = sanitizeHtml(raw);
+    tmp.innerHTML = sanitizeHtml(raw).replace(/<\/(h[1-6]|p|li|blockquote|div|tr)>/gi, '</$1> ');
     const text = (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
     if (!text) return '';
     return text.length > (maxLen || 140) ? text.slice(0, maxLen || 140) + '...' : text;
   }
+
 
   window.SabilajarEditor = {
     extractYoutubeId,
