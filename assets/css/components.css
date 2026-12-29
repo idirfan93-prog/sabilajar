@@ -622,3 +622,102 @@ button:focus-visible {
   color: var(--text-muted);
   flex-shrink: 0;
 }
+
+/* Merapikan jarak napas & aksen warna di modal Baca Materi */
+.rich-content-render {
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--text-main);
+}
+
+.rich-content-render h3 {
+  margin: 22px 0 10px;
+  padding: 6px 0 6px 10px;
+  border-left: 3.5px solid var(--brand-sky);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--brand-navy);
+  line-height: 1.35;
+}
+
+.rich-content-render h3:first-child {
+  margin-top: 6px;
+}
+
+.rich-content-render p {
+  margin: 0 0 12px;
+}
+
+.rich-content-render ul,
+.rich-content-render ol {
+  margin: 8px 0 14px;
+  padding: 12px 14px 12px 28px;
+  background: var(--brand-sky-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.rich-content-render li {
+  margin-bottom: 6px;
+}
+
+.rich-content-render li:last-child {
+  margin-bottom: 0;
+}
+
+.rich-content-render blockquote {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-left: 4px solid #f59e0b;
+  background: var(--status-warning-bg);
+  border-radius: 0 10px 10px 0;
+  color: var(--text-main);
+}
+
+.rich-content-render .data-table th {
+  background: var(--brand-sky-soft);
+  color: var(--brand-navy);
+  font-size: 12px;
+}
+
+.rich-content-render .data-table tbody tr:nth-child(even) {
+  background: var(--bg-canvas);
+}
+
+[data-theme="frosted-light"] .rich-content-render ul,
+[data-theme="frosted-light"] .rich-content-render ol,
+[data-theme="frosted-light"] .rich-content-render .data-table th {
+  background: rgba(224, 242, 254, 0.55);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="frosted-light"] .rich-content-render blockquote {
+  background: rgba(254, 243, 199, 0.65);
+}
+
+[data-theme="frosted-light"] .rich-content-render .data-table tbody tr:nth-child(even) {
+  background: rgba(248, 250, 252, 0.55);
+}
+
+
+/* Merapikan cuplikan & tombol di kartu daftar modul */
+.grid-2 .card > p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.grid-2 .card .topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.grid-2 .card .topbar-actions .btn {
+  flex: 1;
+  white-space: nowrap;
+}
