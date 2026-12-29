@@ -65,8 +65,8 @@
                 <span>Daftar Materi</span>
               </button>
               <div class="lms-view-title-wrap">
-                <h2 class="lms-view-title" x-text="materiForm.ID_Materi ? 'Edit Materi LMS' : 'Tambah Materi LMS'"></h2>
-                <div class="lms-view-sub" x-show="selectedMateri" x-text="selectedMateri ? selectedMateri.Judul_Materi : ''"></div>
+                <h2 class="lms-view-title" x-text="selectedMateri ? selectedMateri.Judul_Materi : 'Tambah Materi LMS'"></h2>
+                <div class="lms-view-sub" x-show="selectedMateri" x-text="selectedMateri ? (selectedMateri.Mapel + ' · ' + (selectedMateri.Bab_Topik || '-')) : ''"></div>
               </div>
             </div>
             <div class="lms-view-tabs" x-show="materiForm.ID_Materi && selectedMateri">
@@ -180,8 +180,8 @@
                 <span>Daftar Materi</span>
               </button>
               <div class="lms-view-title-wrap">
-                <h2 class="lms-view-title" x-text="'Bank Soal: ' + (selectedMateri ? selectedMateri.Judul_Materi : '')"></h2>
-                <div class="lms-view-sub" x-text="kuisItems.length + ' soal tersimpan (siswa mendapat 5 soal acak setiap latihan)'"></div>
+                <h2 class="lms-view-title" x-text="selectedMateri ? selectedMateri.Judul_Materi : ''"></h2>
+                <div class="lms-view-sub" x-text="selectedMateri ? (selectedMateri.Mapel + ' · ' + (selectedMateri.Bab_Topik || '-')) : ''"></div>
               </div>
             </div>
             <div class="lms-view-tabs" x-show="selectedMateri">
@@ -192,7 +192,7 @@
             </div>
           </div>
           <div class="lms-kuis-toolbar">
-            <span class="lms-view-sub" x-text="'Total: ' + kuisItems.length + ' soal'"></span>
+            <span class="lms-view-sub" x-text="kuisItems.length + ' soal tersimpan (siswa mendapat 5 soal acak setiap latihan)'"></span>
             <button type="button" class="btn btn-outline btn-xs" @click="addSoal">+ Tambah Soal</button>
           </div>
           <form @submit.prevent="submitKuis">
@@ -312,7 +312,7 @@
                 <span>Daftar Materi</span>
               </button>
               <div class="lms-view-title-wrap">
-                <h2 class="lms-view-title" x-text="'Buku Guru: ' + (panduanMateri ? panduanMateri.Judul_Materi : '')"></h2>
+                <h2 class="lms-view-title" x-text="panduanMateri ? panduanMateri.Judul_Materi : ''"></h2>
                 <div class="lms-view-sub" x-text="panduanMateri ? (panduanMateri.Mapel + ' · ' + (panduanMateri.Bab_Topik || '-')) : ''"></div>
               </div>
             </div>
@@ -427,7 +427,7 @@
                 <span>Daftar Materi</span>
               </button>
               <div class="lms-view-title-wrap">
-                <h2 class="lms-view-title" x-text="'Feedback Siswa: ' + (feedbackMateri ? feedbackMateri.Judul_Materi : '')"></h2>
+                <h2 class="lms-view-title" x-text="feedbackMateri ? feedbackMateri.Judul_Materi : ''"></h2>
                 <div class="lms-view-sub" x-text="feedbackMateri ? (feedbackMateri.Mapel + ' · ' + (feedbackMateri.Bab_Topik || '-')) : ''"></div>
               </div>
             </div>
