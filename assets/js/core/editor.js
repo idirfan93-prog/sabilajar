@@ -88,7 +88,7 @@
       const pair = UNICODE_FRACTIONS[ch];
       return pair ? makeFracHtml(pair[0], pair[1]) : ch;
     });
-    out = out.replace(/(^|[^\w/])(\d{1,3})\/(\d{1,3})(?=$|[^\w/])/g, (_, prefix, num, den) => {
+    out = out.replace(/(^|[^\w/])(\d{1,3}|□|\?)\/(\d{1,3}|□|\?)(?=$|[^\w/])/g, (_, prefix, num, den) => {
       return prefix + makeFracHtml(num, den);
     });
     return out;
