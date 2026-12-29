@@ -811,3 +811,143 @@ button:focus-visible {
 .editor-img-toolbar-btn.is-danger:hover {
   filter: brightness(0.96);
 }
+
+.lms-view-panel {
+  animation: lmsViewFadeIn 0.2s ease;
+}
+
+@keyframes lmsViewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lms-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.lms-view-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.lms-view-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.lms-view-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--brand-navy);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.lms-view-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.lms-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.lms-view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lms-view-tab:hover {
+  color: var(--brand-navy);
+  background: var(--brand-sky-soft);
+}
+
+.lms-view-tab.active {
+  background: var(--bg-surface);
+  color: var(--brand-navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.lms-view-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.lms-view-panel .rich-compose-area {
+  min-height: 360px;
+  max-height: none;
+  overflow-y: visible;
+}
+
+.lms-view-panel .rich-code-area {
+  min-height: 360px;
+}
+
+.lms-reader-full {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .lms-view-header {
+    align-items: stretch;
+  }
+
+  .lms-view-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .lms-view-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .lms-view-panel .rich-compose-area {
+    min-height: 260px;
+  }
+}

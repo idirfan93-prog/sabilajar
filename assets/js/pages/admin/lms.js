@@ -3,11 +3,8 @@ document.addEventListener('alpine:init', () => {
     user: null,
     loading: true,
     saving: false,
-    showMateriForm: false,
-    showKuisForm: false,
-    showPanduanModal: false,
+    activeView: 'list',
     panduanMateri: null,
-    showPreviewModal: false,
     previewMateri: null,
     ringkasanMode: 'compose',
     panduanMode: 'compose',
@@ -193,7 +190,21 @@ document.addEventListener('alpine:init', () => {
       return window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(raw) : raw;
     },
 
+    scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+    },
+
+    backToList() {
+      this.activeView = 'list';
+      this.errorMessage = '';
+      this.scrollToTop();
+    },
+
     openCreateMateri() {
+      this.selectedMateri = null;
       this.materiForm = {
         ID_Materi: '',
         ID_Kelas: this.kelasList.length > 0 ? this.kelasList[0].ID_Kelas : '',
@@ -209,12 +220,14 @@ document.addEventListener('alpine:init', () => {
       };
       this.ringkasanMode = 'compose';
       this.panduanMode = 'compose';
-      this.showKuisForm = false;
-      this.showMateriForm = true;
+      this.activeView = 'materi';
+      this.errorMessage = '';
       this.loadEditorsIntoDom();
+      this.scrollToTop();
     },
 
     openEditMateri(m) {
+      this.selectedMateri = m;
       this.materiForm = {
         ID_Materi: m.ID_Materi || '',
         ID_Kelas: m.ID_Kelas || '',
@@ -230,29 +243,30 @@ document.addEventListener('alpine:init', () => {
       };
       this.ringkasanMode = 'compose';
       this.panduanMode = 'compose';
-      this.showKuisForm = false;
-      this.showMateriForm = true;
+      this.activeView = 'materi';
+      this.errorMessage = '';
       this.loadEditorsIntoDom();
+      this.scrollToTop();
     },
 
     openPanduan(m) {
+      this.selectedMateri = m;
       this.panduanMateri = m;
-      this.showPanduanModal = true;
-      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
-        this.$nextTick(() => window.SabilajarUI.refreshIcons());
-      }
+      this.activeView = 'panduan';
+      this.errorMessage = '';
+      this.scrollToTop();
     },
 
     openPreviewMateri(m) {
+      this.selectedMateri = m;
       this.previewMateri = m;
-      this.showPreviewModal = true;
-      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
-        this.$nextTick(() => window.SabilajarUI.refreshIcons());
-      }
+      this.activeView = 'preview';
+      this.errorMessage = '';
+      this.scrollToTop();
     },
 
     closePreviewMateri() {
-      this.showPreviewModal = false;
+      this.backToList();
       this.previewMateri = null;
     },
 
@@ -271,9 +285,10 @@ document.addEventListener('alpine:init', () => {
         this.errorMessage = res.message || 'Gagal menyimpan materi.';
         return;
       }
-      this.showMateriForm = false;
+      this.activeView = 'list';
       this.showToast(res.message || 'Materi tersimpan.', 'success');
       this.loadAll();
+      this.scrollToTop();
     },
 
     async deleteMateri(m) {
@@ -378,9 +393,10 @@ document.addEventListener('alpine:init', () => {
 
     async openKuis(materi) {
       this.selectedMateri = materi;
-      this.showMateriForm = false;
-      this.showKuisForm = true;
+      this.activeView = 'kuis';
       this.kuisItems = [];
+      this.errorMessage = '';
+      this.scrollToTop();
       const res = await window.SabilajarApi.call('kuis.get', { idMateri: materi.ID_Materi });
       if (res.success && Array.isArray(res.data) && res.data.length > 0) {
         this.kuisItems = res.data.map((q) => this.normalizeSoalFromServer(q));
@@ -494,9 +510,10 @@ document.addEventListener('alpine:init', () => {
         this.showToast(this.errorMessage, 'error');
         return;
       }
-      this.showKuisForm = false;
+      this.activeView = 'list';
       this.showToast(res.message || 'Soal kuis tersimpan.', 'success');
       this.loadAll();
+      this.scrollToTop();
     },
 
     showToast(msg, type) {

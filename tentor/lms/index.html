@@ -47,16 +47,33 @@
       <header class="topbar">
         <h1 class="topbar-title">Materi & Kuis</h1>
         <div class="topbar-actions">
-          <button type="button" class="btn btn-primary" x-show="kelasList.length > 0" @click="openCreateMateri">Tambah Materi</button>
+          <button type="button" class="btn btn-primary" x-show="activeView === 'list' && kelasList.length > 0" @click="openCreateMateri">Tambah Materi</button>
         </div>
       </header>
 
       <main class="page-content">
         <div class="alert alert-error" x-show="errorMessage" x-text="errorMessage"></div>
 
-        <section class="card" x-show="showMateriForm" style="margin-bottom: 16px;">
-          <h2 class="topbar-title" x-text="materiForm.ID_Materi ? 'Edit Materi LMS' : 'Tambah Materi LMS'"></h2>
-          <form @submit.prevent="submitMateri" style="margin-top: 16px;">
+        <section class="card lms-view-panel" x-show="activeView === 'materi'">
+          <div class="lms-view-header">
+            <div class="lms-view-header-left">
+              <button type="button" class="btn btn-outline btn-xs" @click="backToList()">
+                <i data-lucide="arrow-left"></i>
+                <span>Daftar Materi</span>
+              </button>
+              <div class="lms-view-title-wrap">
+                <h2 class="lms-view-title" x-text="materiForm.ID_Materi ? 'Edit Materi LMS' : 'Tambah Materi LMS'"></h2>
+                <div class="lms-view-sub" x-show="selectedMateri" x-text="selectedMateri ? selectedMateri.Judul_Materi : ''"></div>
+              </div>
+            </div>
+            <div class="lms-view-tabs" x-show="materiForm.ID_Materi && selectedMateri">
+              <button type="button" class="lms-view-tab active">Materi</button>
+              <button type="button" class="lms-view-tab" @click="openPreviewMateri(selectedMateri)">Preview</button>
+              <button type="button" class="lms-view-tab" @click="openPanduan(selectedMateri)">Panduan</button>
+              <button type="button" class="lms-view-tab" @click="openKuis(selectedMateri)">Kuis</button>
+            </div>
+          </div>
+          <form @submit.prevent="submitMateri">
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="tmKelas">Kelas</label>
@@ -189,20 +206,34 @@
                 ></div>
               </div>
             </div>
-            <div class="topbar-actions">
+            <div class="lms-view-actions">
+              <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
               <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Materi</button>
-              <button type="button" class="btn btn-outline" @click="showMateriForm = false">Batal</button>
             </div>
           </form>
         </section>
 
-        <section class="card" x-show="showKuisForm" style="margin-bottom: 16px;">
-          <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 12px;">
-            <div>
-              <h2 class="topbar-title" x-text="'Bank Soal: ' + (selectedMateri ? selectedMateri.Judul_Materi : '')"></h2>
-              <small x-text="kuisItems.length + ' soal tersimpan (siswa mendapat 5 soal acak setiap latihan)'"></small>
+        <section class="card lms-view-panel" x-show="activeView === 'kuis'">
+          <div class="lms-view-header">
+            <div class="lms-view-header-left">
+              <button type="button" class="btn btn-outline btn-xs" @click="backToList()">
+                <i data-lucide="arrow-left"></i>
+                <span>Daftar Materi</span>
+              </button>
+              <div class="lms-view-title-wrap">
+                <h2 class="lms-view-title" x-text="'Bank Soal: ' + (selectedMateri ? selectedMateri.Judul_Materi : '')"></h2>
+                <div class="lms-view-sub" x-text="kuisItems.length + ' soal tersimpan (siswa mendapat 5 soal acak setiap latihan)'"></div>
+              </div>
             </div>
-            <button type="button" class="btn btn-outline" @click="addSoal">Tambah Soal</button>
+            <div class="topbar-actions">
+              <div class="lms-view-tabs" x-show="selectedMateri">
+                <button type="button" class="lms-view-tab" @click="openEditMateri(selectedMateri)">Materi</button>
+                <button type="button" class="lms-view-tab" @click="openPreviewMateri(selectedMateri)">Preview</button>
+                <button type="button" class="lms-view-tab" @click="openPanduan(selectedMateri)">Panduan</button>
+                <button type="button" class="lms-view-tab active">Kuis</button>
+              </div>
+              <button type="button" class="btn btn-outline" @click="addSoal">Tambah Soal</button>
+            </div>
           </div>
           <form @submit.prevent="submitKuis">
             <template x-for="(q, idx) in kuisItems" :key="idx">
@@ -306,14 +337,70 @@
                 </div>
               </div>
             </template>
-            <div class="topbar-actions">
+            <div class="lms-view-actions">
+              <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
               <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Semua Soal</button>
-              <button type="button" class="btn btn-outline" @click="showKuisForm = false">Tutup</button>
             </div>
           </form>
         </section>
 
-        <section class="card">
+        <section class="card lms-view-panel" x-show="activeView === 'panduan'">
+          <div class="lms-view-header">
+            <div class="lms-view-header-left">
+              <button type="button" class="btn btn-outline btn-xs" @click="backToList()">
+                <i data-lucide="arrow-left"></i>
+                <span>Daftar Materi</span>
+              </button>
+              <div class="lms-view-title-wrap">
+                <h2 class="lms-view-title" x-text="'Buku Guru: ' + (panduanMateri ? panduanMateri.Judul_Materi : '')"></h2>
+                <div class="lms-view-sub" x-text="panduanMateri ? (panduanMateri.Mapel + ' · ' + (panduanMateri.Bab_Topik || '-')) : ''"></div>
+              </div>
+            </div>
+            <div class="lms-view-tabs" x-show="panduanMateri">
+              <button type="button" class="lms-view-tab" @click="openEditMateri(panduanMateri)">Materi</button>
+              <button type="button" class="lms-view-tab" @click="openPreviewMateri(panduanMateri)">Preview</button>
+              <button type="button" class="lms-view-tab active">Panduan</button>
+              <button type="button" class="lms-view-tab" @click="openKuis(panduanMateri)">Kuis</button>
+            </div>
+          </div>
+          <div class="lms-reader-full">
+            <div class="panduan-body rich-content-render" x-html="panduanMateri && panduanMateri.Panduan_Tentor ? (window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(panduanMateri.Panduan_Tentor) : panduanMateri.Panduan_Tentor) : 'Belum ada catatan panduan mengajar.'"></div>
+          </div>
+          <div class="lms-view-actions">
+            <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
+            <button type="button" class="btn btn-primary" x-show="panduanMateri" @click="openEditMateri(panduanMateri)">Edit Panduan</button>
+          </div>
+        </section>
+
+        <section class="card lms-view-panel" x-show="activeView === 'preview'">
+          <div class="lms-view-header">
+            <div class="lms-view-header-left">
+              <button type="button" class="btn btn-outline btn-xs" @click="backToList()">
+                <i data-lucide="arrow-left"></i>
+                <span>Daftar Materi</span>
+              </button>
+              <div class="lms-view-title-wrap">
+                <h2 class="lms-view-title" x-text="previewMateri ? previewMateri.Judul_Materi : ''"></h2>
+                <div class="lms-view-sub" x-text="previewMateri ? (previewMateri.Mapel + ' · ' + (previewMateri.Bab_Topik || '-')) : ''"></div>
+              </div>
+            </div>
+            <div class="lms-view-tabs" x-show="previewMateri">
+              <button type="button" class="lms-view-tab" @click="openEditMateri(previewMateri)">Materi</button>
+              <button type="button" class="lms-view-tab active">Preview</button>
+              <button type="button" class="lms-view-tab" @click="openPanduan(previewMateri)">Panduan</button>
+              <button type="button" class="lms-view-tab" @click="openKuis(previewMateri)">Kuis</button>
+            </div>
+          </div>
+          <div class="lms-reader-full">
+            <div class="rich-content-render" x-html="previewMateri && previewMateri.Ringkasan ? (window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(previewMateri.Ringkasan) : previewMateri.Ringkasan) : '<p><em>Belum ada isi catatan materi.</em></p>'"></div>
+          </div>
+          <div class="lms-view-actions">
+            <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
+            <button type="button" class="btn btn-primary" x-show="previewMateri" @click="openEditMateri(previewMateri)">Edit Materi</button>
+          </div>
+        </section>
+
+        <section class="card lms-view-panel" x-show="activeView === 'list'">
           <div class="lms-filter-bar" x-show="kelasList.length > 0">
             <input type="search" class="form-input" placeholder="Cari judul atau bab..." x-model="searchQuery">
             <select class="form-select" x-model="filterKelas">
@@ -406,29 +493,6 @@
       <a href="/tentor/rapor" class="bottom-nav-item">Rapor</a>
       <a href="/tentor/honor" class="bottom-nav-item">Honor</a>
     </nav>
-
-    <div class="sabilajar-modal-backdrop" x-show="showPanduanModal" @click.self="showPanduanModal = false">
-      <div class="sabilajar-modal-card" role="dialog" aria-modal="true" style="max-width:560px;">
-        <div class="sabilajar-modal-header">
-          <h2 class="sabilajar-modal-title"><i data-lucide="book-open"></i><span x-text="'Buku Guru: ' + (panduanMateri ? panduanMateri.Judul_Materi : '')"></span></h2>
-          <button type="button" class="icon-info-btn" @click="showPanduanModal = false" aria-label="Tutup"><i data-lucide="x"></i></button>
-        </div>
-        <div class="panduan-body rich-content-render" x-html="panduanMateri && panduanMateri.Panduan_Tentor ? (window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(panduanMateri.Panduan_Tentor) : panduanMateri.Panduan_Tentor) : 'Belum ada catatan panduan mengajar.'"></div>
-      </div>
-    </div>
-
-    <div class="sabilajar-modal-backdrop" x-show="showPreviewModal" @click.self="closePreviewMateri()">
-      <div class="sabilajar-modal-card modal-wide" role="dialog" aria-modal="true">
-        <div class="sabilajar-modal-header">
-          <div>
-            <span class="badge badge-sky" x-text="previewMateri ? previewMateri.Mapel : ''"></span>
-            <h2 class="sabilajar-modal-title" style="margin-top:6px;" x-text="previewMateri ? previewMateri.Judul_Materi : ''"></h2>
-          </div>
-          <button type="button" class="icon-info-btn" @click="closePreviewMateri()" aria-label="Tutup"><i data-lucide="x"></i></button>
-        </div>
-        <div class="rich-content-render" style="margin-top:10px;" x-html="previewMateri && previewMateri.Ringkasan ? (window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(previewMateri.Ringkasan) : previewMateri.Ringkasan) : '<p><em>Belum ada isi catatan materi.</em></p>'"></div>
-      </div>
-    </div>
 
     <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
   </div>

@@ -8,7 +8,6 @@ document.addEventListener('alpine:init', () => {
     searchQuery: '',
 
     openVideoId: '',
-    showReaderModal: false,
     readerMateri: null,
     errorMessage: '',
     materiList: [],
@@ -166,15 +165,20 @@ document.addEventListener('alpine:init', () => {
 
     openReader(materi) {
       this.readerMateri = materi;
-      this.showReaderModal = true;
+      this.activeSection = 'reader';
       if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
         this.$nextTick(() => window.SabilajarUI.refreshIcons());
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
 
-        closeReader() {
-      this.showReaderModal = false;
+    closeReader() {
+      this.activeSection = 'lms';
       this.readerMateri = null;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
 
     openSection(section) {
