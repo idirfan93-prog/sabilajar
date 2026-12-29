@@ -3,9 +3,11 @@ document.addEventListener('alpine:init', () => {
     user: null,
     loading: true,
     saving: false,
-    activeView: 'list',
+        activeView: 'list',
     panduanMateri: null,
+    editingPanduan: false,
     previewMateri: null,
+
     ringkasanMode: 'compose',
     panduanMode: 'compose',
     uploadingEditorKey: '',
@@ -92,13 +94,18 @@ document.addEventListener('alpine:init', () => {
       return key === 'panduan' ? this.$refs.panduanEditor : this.$refs.ringkasanEditor;
     },
 
-    loadEditorsIntoDom() {
+        loadEditorsIntoDom() {
       this.$nextTick(() => {
         if (this.$refs.ringkasanEditor) {
           this.$refs.ringkasanEditor.innerHTML = window.SabilajarEditor
             ? window.SabilajarEditor.sanitizeHtml(this.materiForm.Ringkasan)
             : (this.materiForm.Ringkasan || '');
         }
+      });
+    },
+
+    loadPanduanEditorIntoDom() {
+      this.$nextTick(() => {
         if (this.$refs.panduanEditor) {
           this.$refs.panduanEditor.innerHTML = window.SabilajarEditor
             ? window.SabilajarEditor.sanitizeHtml(this.materiForm.Panduan_Tentor)
@@ -106,6 +113,7 @@ document.addEventListener('alpine:init', () => {
         }
       });
     },
+
 
     syncEditorFromCompose(key) {
       const el = this.getEditorRef(key);
@@ -197,11 +205,13 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    backToList() {
+        backToList() {
       this.activeView = 'list';
+      this.editingPanduan = false;
       this.errorMessage = '';
       this.scrollToTop();
     },
+
 
     openCreateMateri() {
       this.selectedMateri = null;
@@ -249,13 +259,69 @@ document.addEventListener('alpine:init', () => {
       this.scrollToTop();
     },
 
-    openPanduan(m) {
+        openPanduan(m) {
       this.selectedMateri = m;
       this.panduanMateri = m;
+      this.editingPanduan = false;
+      this.panduanMode = 'compose';
+      this.materiForm.Panduan_Tentor = m ? (m.Panduan_Tentor || '') : '';
       this.activeView = 'panduan';
       this.errorMessage = '';
       this.scrollToTop();
     },
+
+    startEditPanduan() {
+      if (!this.panduanMateri) return;
+      this.materiForm.Panduan_Tentor = this.panduanMateri.Panduan_Tentor || '';
+      this.panduanMode = 'compose';
+      this.editingPanduan = true;
+      this.errorMessage = '';
+      this.loadPanduanEditorIntoDom();
+      this.scrollToTop();
+    },
+
+    cancelEditPanduan() {
+      this.editingPanduan = false;
+      this.errorMessage = '';
+      this.scrollToTop();
+    },
+
+    async submitPanduan() {
+      if (!this.panduanMateri) return;
+      if (this.panduanMode === 'compose') this.syncEditorFromCompose('panduan');
+      const m = this.panduanMateri;
+      const payload = {
+        ID_Materi: m.ID_Materi || '',
+        ID_Kelas: m.ID_Kelas || '',
+        Mapel: m.Mapel || 'Matematika',
+        Bab_Topik: m.Bab_Topik || '',
+        Judul_Materi: m.Judul_Materi || '',
+        Tipe_Konten: m.Tipe_Konten || 'artikel',
+        URL_Konten: m.URL_Konten || '',
+        Ringkasan: m.Ringkasan || '',
+        Panduan_Tentor: this.materiForm.Panduan_Tentor || '',
+        Urutan: Number(m.Urutan) || 1,
+        Status: m.Status || 'terbit'
+      };
+      this.saving = true;
+      this.errorMessage = '';
+      const res = await window.SabilajarApi.call('lms.save', payload);
+      this.saving = false;
+      if (!res.success) {
+        this.errorMessage = res.message || 'Gagal menyimpan panduan.';
+        this.showToast(this.errorMessage, 'error');
+        return;
+      }
+      this.panduanMateri.Panduan_Tentor = payload.Panduan_Tentor;
+      if (this.selectedMateri && String(this.selectedMateri.ID_Materi) === String(m.ID_Materi)) {
+        this.selectedMateri.Panduan_Tentor = payload.Panduan_Tentor;
+      }
+      this.editingPanduan = false;
+      this.showToast(res.message || 'Panduan mengajar tersimpan.', 'success');
+      this.loadAll();
+      this.scrollToTop();
+    },
+
 
     openPreviewMateri(m) {
       this.selectedMateri = m;
@@ -270,10 +336,10 @@ document.addEventListener('alpine:init', () => {
       this.previewMateri = null;
     },
 
-    async submitMateri() {
+        async submitMateri() {
       if (this.ringkasanMode === 'compose') this.syncEditorFromCompose('ringkasan');
-      if (this.panduanMode === 'compose') this.syncEditorFromCompose('panduan');
       if (!this.materiForm.ID_Kelas || !this.materiForm.Judul_Materi.trim()) {
+
         this.errorMessage = 'Kelas dan judul materi wajib diisi.';
         return;
       }

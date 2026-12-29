@@ -160,56 +160,11 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label class="form-label">Buku Guru / Trik Mengajar (Khusus Admin & Tentor)</label>
-              <div class="rich-editor">
-                <div class="rich-editor-tabs">
-                  <div class="rich-tab-group">
-                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'compose' ? 'active' : ''" @click="switchEditorMode('panduan', 'compose')">Tulis</button>
-                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'code' ? 'active' : ''" @click="switchEditorMode('panduan', 'code')">HTML / JSON</button>
-                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'preview' ? 'active' : ''" @click="switchEditorMode('panduan', 'preview')">Preview</button>
-                  </div>
-                  <small x-show="uploadingEditorKey === 'panduan'">Mengunggah gambar...</small>
-                </div>
-                <div class="rich-toolbar" x-show="panduanMode === 'compose'">
-                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'bold')"><strong>B</strong></button>
-                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'italic')"><em>I</em></button>
-                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'underline')"><u>U</u></button>
-                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'formatBlock', 'h3')">H3</button>
-                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'insertUnorderedList')">• List</button>
-                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'insertOrderedList')">1. List</button>
-                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'formatBlock', 'blockquote')">Quote</button>
-                  <label class="rich-tool-btn" style="cursor:pointer;">
-                    <span>Gambar</span>
-                    <input type="file" accept="image/*" style="display:none;" @change="insertEditorImage($event, 'panduan')" :disabled="uploadingEditorKey !== ''">
-                  </label>
-                  <button type="button" class="rich-tool-btn" @click="insertEditorUrl('panduan')">URL / Video</button>
-                </div>
-                <div
-                  x-ref="panduanEditor"
-                  x-show="panduanMode === 'compose'"
-                  class="rich-compose-area rich-content-render"
-                  contenteditable="true"
-                  data-placeholder="Tulis jembatan keledai, hack cepat, miskonsepsi umum siswa, atau pembagian waktu mengajar..."
-                  @input="syncEditorFromCompose('panduan')"
-                ></div>
-                <textarea
-                  x-show="panduanMode === 'code'"
-                  class="rich-code-area"
-                  placeholder="Tempel kode HTML atau JSON panduan guru di sini..."
-                  x-model="materiForm.Panduan_Tentor"
-                ></textarea>
-                <div
-                  x-show="panduanMode === 'preview'"
-                  class="rich-preview-area rich-content-render"
-                  x-html="getEditorPreview('panduan') || '<p><em>Belum ada panduan mengajar.</em></p>'"
-                ></div>
-              </div>
-            </div>
-            <div class="lms-view-actions">
+                        <div class="lms-view-actions">
               <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
               <button type="submit" class="btn btn-primary" :disabled="saving">Simpan Materi</button>
             </div>
+
           </form>
         </section>
 
@@ -363,13 +318,72 @@
               <button type="button" class="lms-view-tab" @click="openKuis(panduanMateri)">Kuis</button>
             </div>
           </div>
-          <div class="lms-reader-full">
-            <div class="panduan-body rich-content-render" x-html="panduanMateri && panduanMateri.Panduan_Tentor ? (window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(panduanMateri.Panduan_Tentor) : panduanMateri.Panduan_Tentor) : 'Belum ada catatan panduan mengajar.'"></div>
+                    <div x-show="!editingPanduan">
+            <div class="lms-reader-full">
+              <div class="panduan-body rich-content-render" x-html="panduanMateri && panduanMateri.Panduan_Tentor ? (window.SabilajarEditor ? window.SabilajarEditor.sanitizeHtml(panduanMateri.Panduan_Tentor) : panduanMateri.Panduan_Tentor) : 'Belum ada catatan panduan mengajar.'"></div>
+            </div>
+            <div class="lms-view-actions">
+              <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
+              <button type="button" class="btn btn-primary" x-show="panduanMateri" @click="startEditPanduan()">Edit Panduan</button>
+            </div>
           </div>
-          <div class="lms-view-actions">
-            <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
-            <button type="button" class="btn btn-primary" x-show="panduanMateri" @click="openEditMateri(panduanMateri)">Edit Panduan</button>
-          </div>
+
+          <form x-show="editingPanduan" @submit.prevent="submitPanduan">
+            <div class="form-group">
+              <label class="form-label">Buku Guru / Trik Mengajar (Khusus Admin & Tentor)</label>
+              <div class="rich-editor">
+                <div class="rich-editor-tabs">
+                  <div class="rich-tab-group">
+                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'compose' ? 'active' : ''" @click="switchEditorMode('panduan', 'compose')">Tulis</button>
+                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'code' ? 'active' : ''" @click="switchEditorMode('panduan', 'code')">HTML / JSON</button>
+                    <button type="button" class="rich-tab-btn" :class="panduanMode === 'preview' ? 'active' : ''" @click="switchEditorMode('panduan', 'preview')">Preview</button>
+                  </div>
+                  <small x-show="uploadingEditorKey === 'panduan'">Mengunggah gambar...</small>
+                </div>
+                <div class="rich-toolbar" x-show="panduanMode === 'compose'">
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'bold')"><strong>B</strong></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'italic')"><em>I</em></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'underline')"><u>U</u></button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'formatBlock', 'h3')">H3</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'insertUnorderedList')">• List</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'insertOrderedList')">1. List</button>
+                  <button type="button" class="rich-tool-btn" @click="editorExec('panduan', 'formatBlock', 'blockquote')">Quote</button>
+                  <label class="rich-tool-btn" style="cursor:pointer;">
+                    <span>Gambar</span>
+                    <input type="file" accept="image/*" style="display:none;" @change="insertEditorImage($event, 'panduan')" :disabled="uploadingEditorKey !== ''">
+                  </label>
+                  <button type="button" class="rich-tool-btn" @click="insertEditorUrl('panduan')">URL / Video</button>
+                </div>
+                <div
+                  x-ref="panduanEditor"
+                  x-show="panduanMode === 'compose'"
+                  class="rich-compose-area rich-content-render"
+                  contenteditable="true"
+                  data-placeholder="Tulis jembatan keledai, hack cepat, miskonsepsi umum siswa, atau pembagian waktu mengajar..."
+                  @input="syncEditorFromCompose('panduan')"
+                ></div>
+                <textarea
+                  x-show="panduanMode === 'code'"
+                  class="rich-code-area"
+                  placeholder="Tempel kode HTML atau JSON panduan guru di sini..."
+                  x-model="materiForm.Panduan_Tentor"
+                ></textarea>
+                <div
+                  x-show="panduanMode === 'preview'"
+                  class="rich-preview-area rich-content-render"
+                  x-html="getEditorPreview('panduan') || '<p><em>Belum ada panduan mengajar.</em></p>'"
+                ></div>
+              </div>
+            </div>
+            <div class="lms-view-actions">
+              <button type="button" class="btn btn-outline" @click="cancelEditPanduan()">Batal</button>
+              <button type="submit" class="btn btn-primary" :disabled="saving">
+                <span x-show="!saving">Simpan Panduan</span>
+                <span x-show="saving">Menyimpan...</span>
+              </button>
+            </div>
+          </form>
+
         </section>
 
         <section class="card lms-view-panel" x-show="activeView === 'preview'">

@@ -199,13 +199,14 @@ a.sidebar-profile:hover {
   color: var(--brand-navy);
   font-weight: 700;
   box-shadow: var(--shadow-sm);
-  border-left: 3px solid var(--brand-sky);
+  border-left: 3px solid var(--brand-magenta);
 }
 
 .nav-link.active .nav-chevron {
   opacity: 1;
-  color: var(--brand-sky);
+  color: var(--brand-magenta);
 }
+
 
 .nav-link:focus {
   outline: none;
@@ -1240,9 +1241,10 @@ a.sidebar-profile:hover {
 
 [data-theme="frosted-light"] .nav-link.active {
   background: rgba(255, 255, 255, 0.86);
-  border-left: 3px solid var(--brand-sky);
+  border-left: 3px solid var(--brand-magenta);
   box-shadow: 0 4px 12px rgba(5, 88, 138, 0.08);
 }
+
 
 [data-theme="frosted-light"] .todo-item {
   background: rgba(255, 255, 255, 0.62);
