@@ -156,72 +156,95 @@
             <p>Materi belajar dan latihan soal dari tentor akan tampil di sini.</p>
           </div>
 
-          <div class="grid-2" x-show="!loading && filteredMateri.length > 0">
-
-          <template x-for="m in filteredMateri" :key="m.ID_Materi">
-            <article class="card">
-                            <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
-                <div class="badge-row">
-                  <span class="badge badge-sky" x-text="m.Mapel"></span>
-                  <span class="badge badge-level" x-show="getLevelLabel(m.Judul_Materi)" x-text="getLevelLabel(m.Judul_Materi)"></span>
-                </div>
-                <span class="badge" :class="m.Status_Materi === 'selesai' ? 'badge-success' : 'badge-warning'" x-text="m.Status_Materi === 'selesai' ? 'Selesai' : 'Belum Selesai'"></span>
-              </div>
-              <h2 class="materi-card-title" x-text="getCleanJudul(m.Judul_Materi)"></h2>
-              <small x-text="(getCleanBab(m.Bab_Topik) || 'Umum') + ' · ' + (m.Total_Soal || 0) + ' soal tersedia'"></small>
-
-              <p x-text="getExcerpt(m.Ringkasan)"></p>
-
-              <div class="yt-embed-wrap" x-show="openVideoId === m.ID_Materi && getYoutubeEmbedUrl(m.URL_Konten)">
-                <iframe
-                  :src="openVideoId === m.ID_Materi ? getYoutubeEmbedUrl(m.URL_Konten) : ''"
-                  :title="m.Judul_Materi"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowfullscreen
-                ></iframe>
-              </div>
-
-              <div class="topbar-actions" x-show="m.Skor_Kuis !== null" style="margin-bottom: 10px;">
-                <span class="badge badge-magenta tabular-nums" x-text="'Skor Terbaik: ' + m.Skor_Kuis"></span>
-                <span class="badge badge-sky tabular-nums" x-show="m.Percobaan_Kuis > 0" x-text="m.Percobaan_Kuis + 'x latihan'"></span>
-              </div>
-
-              <div class="topbar-actions">
+          <div class="bab-accordion-list" x-show="!loading && groupedMateri.length > 0">
+            <template x-for="(group, gIdx) in groupedMateri" :key="group.key">
+              <div class="bab-accordion-item" :class="{ 'is-open': isBabOpen(group.key) }">
                 <button
                   type="button"
-                  class="btn btn-navy"
-                  x-show="m.Ringkasan || m.URL_Konten"
-                  @click="openReader(m)"
+                  class="bab-accordion-header"
+                  @click="toggleBab(group.key)"
+                  :aria-expanded="isBabOpen(group.key)"
                 >
-                  Baca Materi
+                  <div class="bab-accordion-left">
+                    <span class="bab-accordion-num tabular-nums" x-text="gIdx + 1"></span>
+                    <div class="bab-accordion-info">
+                      <h2 class="bab-accordion-title" x-text="group.label"></h2>
+                      <div class="bab-accordion-meta tabular-nums" x-text="group.total + ' level · ' + group.selesai + '/' + group.total + ' selesai'"></div>
+                    </div>
+                  </div>
+                  <div class="bab-accordion-right">
+                    <span class="badge" :class="group.selesai === group.total ? 'badge-success' : 'badge-sky'" x-text="group.percent + '%'"></span>
+                    <i data-lucide="chevron-down" class="bab-accordion-chevron"></i>
+                  </div>
                 </button>
-                <button
-                  type="button"
-                  class="btn btn-outline"
-                  x-show="getYoutubeEmbedUrl(m.URL_Konten)"
-                  @click="toggleVideo(m.ID_Materi)"
-                  x-text="openVideoId === m.ID_Materi ? 'Tutup Video' : 'Putar Video'"
-                ></button>
-                <a
-                  class="btn btn-outline"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  x-show="m.URL_Konten"
-                  :href="m.URL_Konten"
-                >
-                  Tautan Asli
-                </a>
-                                <a
-                  :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)"
-                  class="btn btn-outline"
-                  x-show="(m.Total_Soal || 0) > 0"
-                  x-text="(m.Total_Soal || 0) >= 5 ? 'Latihan 5 Soal' : 'Latihan ' + m.Total_Soal + ' Soal'"
-                ></a>
 
-                <span class="badge badge-warning" x-show="(m.Total_Soal || 0) === 0">Belum ada kuis</span>
-                            </div>
-            </article>
+                <div class="bab-accordion-body" x-show="isBabOpen(group.key)">
+                  <div class="grid-2">
+                    <template x-for="m in group.items" :key="m.ID_Materi">
+                      <article class="card">
+                        <div class="topbar-actions" style="justify-content: space-between; margin-bottom: 8px;">
+                          <span class="badge badge-level" x-show="getLevelLabel(m.Judul_Materi)" x-text="getLevelLabel(m.Judul_Materi)"></span>
+                          <span class="badge" :class="m.Status_Materi === 'selesai' ? 'badge-success' : 'badge-warning'" x-text="m.Status_Materi === 'selesai' ? 'Selesai' : 'Belum Selesai'"></span>
+                        </div>
+                        <h2 class="materi-card-title" x-text="getCleanJudul(m.Judul_Materi)"></h2>
+                        <small class="tabular-nums" x-text="(m.Total_Soal || 0) + ' soal tersedia'"></small>
+
+                        <p x-text="getExcerpt(m.Ringkasan)"></p>
+
+                        <div class="yt-embed-wrap" x-show="openVideoId === m.ID_Materi && getYoutubeEmbedUrl(m.URL_Konten)">
+                          <iframe
+                            :src="openVideoId === m.ID_Materi ? getYoutubeEmbedUrl(m.URL_Konten) : ''"
+                            :title="m.Judul_Materi"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                          ></iframe>
+                        </div>
+
+                        <div class="topbar-actions" x-show="m.Skor_Kuis !== null" style="margin-bottom: 10px;">
+                          <span class="badge badge-magenta tabular-nums" x-text="'Skor Terbaik: ' + m.Skor_Kuis"></span>
+                          <span class="badge badge-sky tabular-nums" x-show="m.Percobaan_Kuis > 0" x-text="m.Percobaan_Kuis + 'x latihan'"></span>
+                        </div>
+
+                        <div class="topbar-actions">
+                          <button
+                            type="button"
+                            class="btn btn-navy"
+                            x-show="m.Ringkasan || m.URL_Konten"
+                            @click="openReader(m)"
+                          >
+                            Baca Materi
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline"
+                            x-show="getYoutubeEmbedUrl(m.URL_Konten)"
+                            @click="toggleVideo(m.ID_Materi)"
+                            x-text="openVideoId === m.ID_Materi ? 'Tutup Video' : 'Putar Video'"
+                          ></button>
+                          <a
+                            class="btn btn-outline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            x-show="m.URL_Konten"
+                            :href="m.URL_Konten"
+                          >
+                            Tautan Asli
+                          </a>
+                          <a
+                            :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)"
+                            class="btn btn-outline"
+                            x-show="(m.Total_Soal || 0) > 0"
+                            x-text="(m.Total_Soal || 0) >= 5 ? 'Latihan 5 Soal' : 'Latihan ' + m.Total_Soal + ' Soal'"
+                          ></a>
+
+                          <span class="badge badge-warning" x-show="(m.Total_Soal || 0) === 0">Belum ada kuis</span>
+                        </div>
+                      </article>
                     </template>
+                  </div>
+                </div>
+              </div>
+            </template>
           </div>
         </section>
 

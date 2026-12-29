@@ -6,6 +6,7 @@ document.addEventListener('alpine:init', () => {
     selectedElemen: '',
     filterMapel: '',
     searchQuery: '',
+    openBabKey: '',
 
     openVideoId: '',
     readerMateri: null,
@@ -126,6 +127,52 @@ document.addEventListener('alpine:init', () => {
         .sort((a, b) => (Number(a.Urutan) || 0) - (Number(b.Urutan) || 0));
     },
 
+    get groupedMateri() {
+      const map = {};
+      this.filteredMateri.forEach((m) => {
+        const label = this.getCleanBab(m.Bab_Topik) || 'Umum';
+        const key = label.toLowerCase();
+        const order = Number(m.Urutan) || 0;
+        if (!map[key]) {
+          map[key] = {
+            key,
+            label,
+            minOrder: order,
+            total: 0,
+            selesai: 0,
+            percent: 0,
+            items: []
+          };
+        }
+        if (order < map[key].minOrder) {
+          map[key].minOrder = order;
+        }
+        map[key].total += 1;
+        if (m.Status_Materi === 'selesai') {
+          map[key].selesai += 1;
+        }
+        map[key].items.push(m);
+      });
+      return Object.values(map)
+        .map((group) => {
+          group.percent = group.total > 0 ? Math.round((group.selesai / group.total) * 100) : 0;
+          return group;
+        })
+        .sort((a, b) => a.minOrder - b.minOrder);
+    },
+
+    isBabOpen(babKey) {
+      if (this.searchQuery.trim()) return true;
+      return this.openBabKey === babKey;
+    },
+
+    toggleBab(babKey) {
+      this.openBabKey = this.openBabKey === babKey ? '' : babKey;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+    },
+
 
     getTipeLabel(tipe) {
       if (tipe === 'video') return 'Video';
@@ -193,6 +240,7 @@ document.addEventListener('alpine:init', () => {
       this.activeSection = 'hub';
       this.selectedElemen = '';
       this.searchQuery = '';
+      this.openBabKey = '';
       this.openVideoId = '';
       if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
         this.$nextTick(() => window.SabilajarUI.refreshIcons());
@@ -204,6 +252,9 @@ document.addEventListener('alpine:init', () => {
       this.selectedElemen = elemenKey;
       this.searchQuery = '';
       this.openVideoId = '';
+      const groups = this.groupedMateri;
+      const firstUnfinished = groups.find((g) => g.selesai < g.total);
+      this.openBabKey = firstUnfinished ? firstUnfinished.key : (groups[0] ? groups[0].key : '');
       this.activeSection = 'lms';
       if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
         this.$nextTick(() => window.SabilajarUI.refreshIcons());
@@ -214,6 +265,7 @@ document.addEventListener('alpine:init', () => {
     backToElemen() {
       this.activeSection = 'lms_elemen';
       this.searchQuery = '';
+      this.openBabKey = '';
       this.openVideoId = '';
       if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
         this.$nextTick(() => window.SabilajarUI.refreshIcons());

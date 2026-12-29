@@ -914,6 +914,115 @@ button:focus-visible {
   margin: 0 auto;
 }
 
+.badge-level {
+  background: var(--bg-canvas);
+  color: var(--brand-navy);
+  border: 1px solid var(--border-color);
+}
+
+.bab-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bab-accordion-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.bab-accordion-item.is-open {
+  border-color: var(--brand-sky);
+}
+
+.bab-accordion-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.bab-accordion-header:hover {
+  background: var(--bg-canvas);
+}
+
+.bab-accordion-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bab-accordion-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-sky-soft);
+  color: var(--brand-navy);
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.bab-accordion-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.bab-accordion-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--brand-navy);
+  line-height: 1.3;
+}
+
+.bab-accordion-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.bab-accordion-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.bab-accordion-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.bab-accordion-item.is-open .bab-accordion-chevron {
+  transform: rotate(180deg);
+  color: var(--brand-navy);
+}
+
+.bab-accordion-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-canvas);
+}
+
 @media (max-width: 768px) {
   .lms-view-header {
     align-items: stretch;
