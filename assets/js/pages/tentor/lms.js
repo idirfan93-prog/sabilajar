@@ -253,6 +253,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     openEditMateri(m) {
+      this.aksiOpenId = '';
       this.selectedMateri = m;
       this.materiForm = {
         ID_Materi: m.ID_Materi || '',
@@ -340,6 +341,7 @@ document.addEventListener('alpine:init', () => {
 
 
     openPreviewMateri(m) {
+      this.aksiOpenId = '';
       this.selectedMateri = m;
       this.previewMateri = m;
       this.activeView = 'preview';
@@ -375,6 +377,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     async deleteMateri(m) {
+      this.aksiOpenId = '';
       if (!m || !m.ID_Materi) return;
       const ok = window.SabilajarUI && window.SabilajarUI.confirmModal
         ? await window.SabilajarUI.confirmModal({
@@ -475,6 +478,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     async openKuis(materi) {
+      this.aksiOpenId = '';
       const idMateri = materi.ID_Materi;
       const cacheKey = 'lms_kuis_' + idMateri;
       const isSameMateri = this.selectedMateri && String(this.selectedMateri.ID_Materi) === String(idMateri);

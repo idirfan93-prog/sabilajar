@@ -573,15 +573,15 @@
         <i data-lucide="list-checks"></i>
         <span>Kuis</span>
       </button>
-      <button type="button" class="lms-aksi-item" @click="closeAksiMenu(); openPreviewMateri(activeAksiMateri)">
+      <button type="button" class="lms-aksi-item" @click="openPreviewMateri(activeAksiMateri)">
         <i data-lucide="eye"></i>
         <span>Preview Materi</span>
       </button>
-      <button type="button" class="lms-aksi-item" @click="closeAksiMenu(); openEditMateri(activeAksiMateri)">
+      <button type="button" class="lms-aksi-item" @click="openEditMateri(activeAksiMateri)">
         <i data-lucide="pencil"></i>
         <span>Edit Materi</span>
       </button>
-      <button type="button" class="lms-aksi-item is-danger" @click="closeAksiMenu(); deleteMateri(activeAksiMateri)">
+      <button type="button" class="lms-aksi-item is-danger" @click="deleteMateri(activeAksiMateri)">
         <i data-lucide="trash-2"></i>
         <span>Hapus Materi</span>
       </button>
