@@ -152,12 +152,37 @@
     return '<p><a class="rich-link-card" href="' + escapeAttr(cleanUrl) + '" target="_blank" rel="noopener noreferrer">' + safeLabel + '</a></p>';
   }
 
+  const savedRanges = new WeakMap();
+  let selectedImg = null;
+  let selectedEditor = null;
+  let imgToolbar = null;
+
+  function saveEditorRange(editorEl) {
+    if (!editorEl) return;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (editorEl.contains(range.commonAncestorContainer)) {
+      savedRanges.set(editorEl, range.cloneRange());
+    }
+  }
+
+  function notifyEditorInput(editorEl) {
+    if (!editorEl) return;
+    editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   function insertHtmlAtCursor(editorEl, html) {
     if (!editorEl) return;
     editorEl.focus();
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editorEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
-      const range = sel.getRangeAt(0);
+    let range = null;
+    if (savedRanges.has(editorEl)) {
+      range = savedRanges.get(editorEl).cloneRange();
+    } else if (sel && sel.rangeCount > 0 && editorEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      range = sel.getRangeAt(0);
+    }
+    if (range && editorEl.contains(range.commonAncestorContainer)) {
       range.deleteContents();
       const frag = range.createContextualFragment(html);
       const lastNode = frag.lastChild;
@@ -165,13 +190,149 @@
       if (lastNode) {
         range.setStartAfter(lastNode);
         range.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(range);
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        savedRanges.set(editorEl, range.cloneRange());
       }
+      notifyEditorInput(editorEl);
       return;
     }
     editorEl.insertAdjacentHTML('beforeend', html);
+    notifyEditorInput(editorEl);
   }
+
+  function hideImageToolbar() {
+    if (selectedImg) {
+      selectedImg.classList.remove('is-editor-selected');
+      selectedImg = null;
+    }
+    selectedEditor = null;
+    if (imgToolbar) {
+      imgToolbar.remove();
+      imgToolbar = null;
+    }
+  }
+
+  function getImageBlock(imgEl, editorEl) {
+    let node = imgEl;
+    while (node && node.parentElement && node.parentElement !== editorEl) {
+      node = node.parentElement;
+    }
+    return node;
+  }
+
+  function positionImageToolbar() {
+    if (!imgToolbar || !selectedImg) return;
+    const rect = selectedImg.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      hideImageToolbar();
+      return;
+    }
+    const barRect = imgToolbar.getBoundingClientRect();
+    let top = rect.top - barRect.height - 8;
+    if (top < 8) {
+      top = Math.min(window.innerHeight - barRect.height - 8, rect.top + 8);
+    }
+    let left = rect.left + (rect.width - barRect.width) / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - barRect.width - 8));
+    imgToolbar.style.top = top + 'px';
+    imgToolbar.style.left = left + 'px';
+  }
+
+  function moveSelectedImage(direction) {
+    if (!selectedImg || !selectedEditor) return;
+    const block = getImageBlock(selectedImg, selectedEditor);
+    if (!block || block.parentElement !== selectedEditor) return;
+    if (direction === 'up' && block.previousElementSibling) {
+      selectedEditor.insertBefore(block, block.previousElementSibling);
+      notifyEditorInput(selectedEditor);
+    } else if (direction === 'down' && block.nextElementSibling) {
+      selectedEditor.insertBefore(block.nextElementSibling, block);
+      notifyEditorInput(selectedEditor);
+    }
+    selectedImg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    setTimeout(positionImageToolbar, 120);
+  }
+
+  function removeSelectedImage() {
+    if (!selectedImg || !selectedEditor) return;
+    const editorEl = selectedEditor;
+    const block = getImageBlock(selectedImg, editorEl);
+    if (block && block.tagName !== 'IMG' && block.textContent.trim() === '' && block.querySelectorAll('img').length === 1) {
+      block.remove();
+    } else {
+      selectedImg.remove();
+    }
+    hideImageToolbar();
+    notifyEditorInput(editorEl);
+  }
+
+  function showImageToolbar(imgEl, editorEl) {
+    hideImageToolbar();
+    selectedImg = imgEl;
+    selectedEditor = editorEl;
+    imgEl.classList.add('is-editor-selected');
+
+    imgToolbar = document.createElement('div');
+    imgToolbar.className = 'editor-img-toolbar';
+    imgToolbar.innerHTML =
+      '<button type="button" class="editor-img-toolbar-btn" data-img-act="up" title="Geser gambar ke atas">↑ Naik</button>' +
+      '<button type="button" class="editor-img-toolbar-btn" data-img-act="down" title="Geser gambar ke bawah">↓ Turun</button>' +
+      '<button type="button" class="editor-img-toolbar-btn is-danger" data-img-act="delete" title="Hapus gambar">Hapus</button>';
+
+    imgToolbar.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const btn = e.target.closest('[data-img-act]');
+      if (!btn) return;
+      const act = btn.getAttribute('data-img-act');
+      if (act === 'up') moveSelectedImage('up');
+      if (act === 'down') moveSelectedImage('down');
+      if (act === 'delete') removeSelectedImage();
+    });
+
+    document.body.appendChild(imgToolbar);
+    positionImageToolbar();
+  }
+
+  document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const container = sel.getRangeAt(0).commonAncestorContainer;
+    const el = container.nodeType === 1 ? container : container.parentElement;
+    const editorEl = el ? el.closest('.rich-compose-area') : null;
+    if (editorEl) {
+      saveEditorRange(editorEl);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (imgToolbar && imgToolbar.contains(e.target)) return;
+    const imgEl = e.target.closest ? e.target.closest('.rich-compose-area img') : null;
+    if (imgEl) {
+      const editorEl = imgEl.closest('.rich-compose-area');
+      showImageToolbar(imgEl, editorEl);
+      return;
+    }
+    if (imgToolbar) {
+      hideImageToolbar();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!selectedImg || !selectedEditor) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      removeSelectedImage();
+    } else if (e.key === 'Escape') {
+      hideImageToolbar();
+    }
+  });
+
+  window.addEventListener('scroll', positionImageToolbar, true);
+  window.addEventListener('resize', positionImageToolbar);
 
   function exec(editorEl, cmd, value) {
     if (!editorEl) return;
@@ -179,14 +340,13 @@
     document.execCommand(cmd, false, value || null);
   }
 
-    function stripToExcerpt(raw, maxLen) {
+  function stripToExcerpt(raw, maxLen) {
     const tmp = document.createElement('div');
     tmp.innerHTML = sanitizeHtml(raw).replace(/<\/(h[1-6]|p|li|blockquote|div|tr)>/gi, '</$1> ');
     const text = (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
     if (!text) return '';
     return text.length > (maxLen || 140) ? text.slice(0, maxLen || 140) + '...' : text;
   }
-
 
   window.SabilajarEditor = {
     extractYoutubeId,

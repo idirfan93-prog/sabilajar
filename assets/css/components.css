@@ -756,3 +756,58 @@ button:focus-visible {
     font-size: 18px;
   }
 }
+
+.rich-compose-area img {
+  cursor: pointer;
+  transition: outline 0.12s ease, box-shadow 0.12s ease;
+}
+
+.rich-compose-area img.is-editor-selected {
+  outline: 2.5px solid var(--brand-sky);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-sm);
+}
+
+.editor-img-toolbar {
+  position: fixed;
+  z-index: 220;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.editor-img-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-canvas);
+  color: var(--brand-navy);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-img-toolbar-btn:hover {
+  background: var(--brand-sky-soft);
+  border-color: var(--brand-sky);
+}
+
+.editor-img-toolbar-btn.is-danger {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  border-color: transparent;
+}
+
+.editor-img-toolbar-btn.is-danger:hover {
+  filter: brightness(0.96);
+}
