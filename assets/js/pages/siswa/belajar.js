@@ -10,6 +10,11 @@ document.addEventListener('alpine:init', () => {
 
     openVideoId: '',
     readerMateri: null,
+    feedbackModalOpen: false,
+    feedbackStep: 'choice',
+    feedbackNote: '',
+    feedbackError: '',
+    feedbackSubmitting: false,
     errorMessage: '',
     materiList: [],
 
@@ -222,10 +227,86 @@ document.addEventListener('alpine:init', () => {
     closeReader() {
       this.activeSection = 'lms';
       this.readerMateri = null;
+      this.feedbackModalOpen = false;
+      this.feedbackStep = 'choice';
+      this.feedbackNote = '';
+      this.feedbackError = '';
       if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
         this.$nextTick(() => window.SabilajarUI.refreshIcons());
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    openFeedbackModal(materi) {
+      if (!materi || !materi.ID_Materi) return;
+      this.readerMateri = materi;
+      this.feedbackStep = 'choice';
+      this.feedbackNote = '';
+      this.feedbackError = '';
+      this.feedbackModalOpen = true;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+    },
+
+    closeFeedbackModal() {
+      if (this.feedbackSubmitting) return;
+      this.feedbackModalOpen = false;
+      this.feedbackError = '';
+    },
+
+    goToKuis(idMateri) {
+      window.location.href = '/siswa/belajar/kuis?id=' + encodeURIComponent(idMateri);
+    },
+
+    async submitFeedbackPaham() {
+      if (!this.readerMateri || !this.readerMateri.ID_Materi) return;
+      const idMateri = this.readerMateri.ID_Materi;
+      this.feedbackSubmitting = true;
+      this.feedbackError = '';
+      const res = await window.SabilajarApi.call('lms.feedbackSubmit', {
+        ID_Materi: idMateri,
+        Status_Paham: 'paham',
+        Catatan: ''
+      });
+      this.feedbackSubmitting = false;
+      if (!res.success) {
+        this.feedbackError = res.message || 'Gagal menyimpan feedback. Silakan coba lagi.';
+        return;
+      }
+      this.goToKuis(idMateri);
+    },
+
+    chooseFeedbackBingung() {
+      this.feedbackStep = 'bingung';
+      this.feedbackError = '';
+      this.$nextTick(() => {
+        const input = document.getElementById('feedbackNoteInput');
+        if (input) input.focus();
+      });
+    },
+
+    async submitFeedbackBingung() {
+      if (!this.readerMateri || !this.readerMateri.ID_Materi) return;
+      const catatan = this.feedbackNote.trim();
+      if (!catatan) {
+        this.feedbackError = 'Tuliskan bagian materi yang masih membingungkan.';
+        return;
+      }
+      const idMateri = this.readerMateri.ID_Materi;
+      this.feedbackSubmitting = true;
+      this.feedbackError = '';
+      const res = await window.SabilajarApi.call('lms.feedbackSubmit', {
+        ID_Materi: idMateri,
+        Status_Paham: 'bingung',
+        Catatan: catatan
+      });
+      this.feedbackSubmitting = false;
+      if (!res.success) {
+        this.feedbackError = res.message || 'Gagal mengirim catatan. Silakan coba lagi.';
+        return;
+      }
+      this.goToKuis(idMateri);
     },
 
     openSection(section) {

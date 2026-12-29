@@ -71,9 +71,9 @@
             </div>
             <div class="lms-view-tabs" x-show="materiForm.ID_Materi && selectedMateri">
               <button type="button" class="lms-view-tab active">Materi</button>
-              <button type="button" class="lms-view-tab" @click="openPreviewMateri(selectedMateri)">Preview</button>
               <button type="button" class="lms-view-tab" @click="openPanduan(selectedMateri)">Panduan</button>
               <button type="button" class="lms-view-tab" @click="openKuis(selectedMateri)">Kuis</button>
+              <button type="button" class="lms-view-tab" @click="openFeedback(selectedMateri)">Feedback</button>
             </div>
           </div>
           <form @submit.prevent="submitMateri">
@@ -184,15 +184,16 @@
                 <div class="lms-view-sub" x-text="kuisItems.length + ' soal tersimpan (siswa mendapat 5 soal acak setiap latihan)'"></div>
               </div>
             </div>
-            <div class="topbar-actions">
-              <div class="lms-view-tabs" x-show="selectedMateri">
-                <button type="button" class="lms-view-tab" @click="openEditMateri(selectedMateri)">Materi</button>
-                <button type="button" class="lms-view-tab" @click="openPreviewMateri(selectedMateri)">Preview</button>
-                <button type="button" class="lms-view-tab" @click="openPanduan(selectedMateri)">Panduan</button>
-                <button type="button" class="lms-view-tab active">Kuis</button>
-              </div>
-              <button type="button" class="btn btn-outline" @click="addSoal">Tambah Soal</button>
+            <div class="lms-view-tabs" x-show="selectedMateri">
+              <button type="button" class="lms-view-tab" @click="openEditMateri(selectedMateri)">Materi</button>
+              <button type="button" class="lms-view-tab" @click="openPanduan(selectedMateri)">Panduan</button>
+              <button type="button" class="lms-view-tab active">Kuis</button>
+              <button type="button" class="lms-view-tab" @click="openFeedback(selectedMateri)">Feedback</button>
             </div>
+          </div>
+          <div class="lms-kuis-toolbar">
+            <span class="lms-view-sub" x-text="'Total: ' + kuisItems.length + ' soal'"></span>
+            <button type="button" class="btn btn-outline btn-xs" @click="addSoal">+ Tambah Soal</button>
           </div>
           <form @submit.prevent="submitKuis">
             <template x-for="(q, idx) in kuisItems" :key="idx">
@@ -317,9 +318,9 @@
             </div>
             <div class="lms-view-tabs" x-show="panduanMateri">
               <button type="button" class="lms-view-tab" @click="openEditMateri(panduanMateri)">Materi</button>
-              <button type="button" class="lms-view-tab" @click="openPreviewMateri(panduanMateri)">Preview</button>
               <button type="button" class="lms-view-tab active">Panduan</button>
               <button type="button" class="lms-view-tab" @click="openKuis(panduanMateri)">Kuis</button>
+              <button type="button" class="lms-view-tab" @click="openFeedback(panduanMateri)">Feedback</button>
             </div>
           </div>
                     <div x-show="!editingPanduan">
@@ -404,9 +405,9 @@
             </div>
             <div class="lms-view-tabs" x-show="previewMateri">
               <button type="button" class="lms-view-tab" @click="openEditMateri(previewMateri)">Materi</button>
-              <button type="button" class="lms-view-tab active">Preview</button>
               <button type="button" class="lms-view-tab" @click="openPanduan(previewMateri)">Panduan</button>
               <button type="button" class="lms-view-tab" @click="openKuis(previewMateri)">Kuis</button>
+              <button type="button" class="lms-view-tab" @click="openFeedback(previewMateri)">Feedback</button>
             </div>
           </div>
           <div class="lms-reader-full">
@@ -415,6 +416,59 @@
           <div class="lms-view-actions">
             <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
             <button type="button" class="btn btn-primary" x-show="previewMateri" @click="openEditMateri(previewMateri)">Edit Materi</button>
+          </div>
+        </section>
+
+        <section class="card lms-view-panel" x-show="activeView === 'feedback'">
+          <div class="lms-view-header">
+            <div class="lms-view-header-left">
+              <button type="button" class="btn btn-outline btn-xs" @click="backToList()">
+                <i data-lucide="arrow-left"></i>
+                <span>Daftar Materi</span>
+              </button>
+              <div class="lms-view-title-wrap">
+                <h2 class="lms-view-title" x-text="'Feedback Siswa: ' + (feedbackMateri ? feedbackMateri.Judul_Materi : '')"></h2>
+                <div class="lms-view-sub" x-text="feedbackMateri ? (feedbackMateri.Mapel + ' · ' + (feedbackMateri.Bab_Topik || '-')) : ''"></div>
+              </div>
+            </div>
+            <div class="lms-view-tabs" x-show="feedbackMateri">
+              <button type="button" class="lms-view-tab" @click="openEditMateri(feedbackMateri)">Materi</button>
+              <button type="button" class="lms-view-tab" @click="openPanduan(feedbackMateri)">Panduan</button>
+              <button type="button" class="lms-view-tab" @click="openKuis(feedbackMateri)">Kuis</button>
+              <button type="button" class="lms-view-tab active">Feedback</button>
+            </div>
+          </div>
+
+          <div x-show="feedbackLoading" class="skeleton" style="margin-bottom: 12px;"></div>
+
+          <div class="feedback-recap-row" x-show="!feedbackLoading">
+            <span class="badge badge-sky tabular-nums" x-text="'Total: ' + feedbackList.length"></span>
+            <span class="badge badge-success tabular-nums" x-text="'Sudah Paham: ' + feedbackPahamCount"></span>
+            <span class="badge badge-magenta tabular-nums" x-text="'Masih Bingung: ' + feedbackBingungCount"></span>
+          </div>
+
+          <div class="empty-state" x-show="!feedbackLoading && feedbackList.length === 0">
+            <div class="empty-state-title">Belum Ada Feedback Siswa</div>
+            <p>Catatan pemahaman siswa setelah membaca materi ini akan tampil di sini.</p>
+          </div>
+
+          <div x-show="!feedbackLoading && feedbackList.length > 0">
+            <template x-for="fb in feedbackList" :key="fb.ID_Feedback">
+              <div class="feedback-item-card">
+                <div class="feedback-item-head">
+                  <strong x-text="fb.Nama_Siswa || fb.ID_Siswa"></strong>
+                  <div style="display:inline-flex; align-items:center; gap:8px;">
+                    <span class="badge" :class="fb.Status_Paham === 'bingung' ? 'badge-magenta' : 'badge-success'" x-text="fb.Status_Paham === 'bingung' ? 'Masih Bingung' : 'Sudah Paham'"></span>
+                    <small style="color:var(--text-muted);" x-text="formatTanggalFeedback(fb.Tanggal)"></small>
+                  </div>
+                </div>
+                <p class="feedback-item-note" x-show="fb.Catatan" x-text="fb.Catatan"></p>
+              </div>
+            </template>
+          </div>
+
+          <div class="lms-view-actions">
+            <button type="button" class="btn btn-outline" @click="backToList()">Kembali ke Daftar</button>
           </div>
         </section>
 
@@ -477,13 +531,12 @@
                       <span class="badge badge-cap" :class="m.Status === 'terbit' ? 'badge-success' : 'badge-warning'" x-text="m.Status"></span>
                     </td>
                     <td class="lms-col-aksi">
-                      <div class="lms-action-group">
-                        <button type="button" class="btn btn-navy btn-xs" x-show="m.Panduan_Tentor" @click="openPanduan(m)">Panduan</button>
-                        <button type="button" class="btn btn-accent btn-xs" @click="openKuis(m)">Kuis</button>
-                        <a class="btn btn-outline btn-icon" target="_blank" rel="noopener noreferrer" x-show="m.URL_Konten" :href="m.URL_Konten" title="Buka Tautan" aria-label="Buka Tautan"><i data-lucide="external-link"></i></a>
-                        <button type="button" class="btn btn-outline btn-icon" @click="openPreviewMateri(m)" title="Preview Materi" aria-label="Preview Materi"><i data-lucide="eye"></i></button>
-                        <button type="button" class="btn btn-outline btn-icon" @click="openEditMateri(m)" title="Edit Materi" aria-label="Edit Materi"><i data-lucide="pencil"></i></button>
-                        <button type="button" class="btn btn-danger btn-icon" @click="deleteMateri(m)" title="Hapus Materi" aria-label="Hapus Materi"><i data-lucide="x"></i></button>
+                      <div class="lms-aksi-wrap">
+                        <button type="button" class="btn btn-outline btn-xs" @click.stop="toggleAksiMenu(m, $event)">
+                          <span>Aksi</span>
+                          <span class="lms-aksi-badge tabular-nums" x-show="(m.Feedback_Bingung || 0) > 0" x-text="m.Feedback_Bingung"></span>
+                          <i data-lucide="chevron-down" style="width:14px;height:14px;"></i>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -505,6 +558,40 @@
       <a href="/admin/tentor" class="bottom-nav-item">Tentor</a>
       <a href="/admin/keuangan" class="bottom-nav-item">Kas</a>
     </nav>
+
+    <div
+      class="lms-aksi-menu"
+      x-show="activeAksiMateri"
+      :style="'top:' + aksiPos.top + 'px;left:' + aksiPos.left + 'px;'"
+      @click.stop
+    >
+      <button type="button" class="lms-aksi-item" @click="openPanduan(activeAksiMateri)">
+        <i data-lucide="book-open"></i>
+        <span>Panduan</span>
+      </button>
+      <button type="button" class="lms-aksi-item" @click="openKuis(activeAksiMateri)">
+        <i data-lucide="list-checks"></i>
+        <span>Kuis</span>
+      </button>
+      <button type="button" class="lms-aksi-item" @click="closeAksiMenu(); openPreviewMateri(activeAksiMateri)">
+        <i data-lucide="eye"></i>
+        <span>Preview Materi</span>
+      </button>
+      <button type="button" class="lms-aksi-item" @click="closeAksiMenu(); openEditMateri(activeAksiMateri)">
+        <i data-lucide="pencil"></i>
+        <span>Edit Materi</span>
+      </button>
+      <button type="button" class="lms-aksi-item is-danger" @click="closeAksiMenu(); deleteMateri(activeAksiMateri)">
+        <i data-lucide="trash-2"></i>
+        <span>Hapus Materi</span>
+      </button>
+      <div class="lms-aksi-sep"></div>
+      <button type="button" class="lms-aksi-item" @click="openFeedback(activeAksiMateri)">
+        <i data-lucide="message-square"></i>
+        <span style="flex:1;">Lihat Feedback</span>
+        <span class="lms-aksi-badge tabular-nums" x-show="activeAksiMateri && (activeAksiMateri.Feedback_Bingung || 0) > 0" x-text="activeAksiMateri ? activeAksiMateri.Feedback_Bingung : ''"></span>
+      </button>
+    </div>
 
     <div class="toast" x-show="toastMessage" x-text="toastMessage"></div>
   </div>

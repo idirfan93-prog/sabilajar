@@ -230,13 +230,6 @@
                           >
                             Tautan Asli
                           </a>
-                          <a
-                            :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)"
-                            class="btn btn-outline-accent"
-                            x-show="(m.Total_Soal || 0) > 0"
-                            x-text="(m.Total_Soal || 0) >= 5 ? 'Latihan 5 Soal' : 'Latihan ' + m.Total_Soal + ' Soal'"
-                          ></a>
-
                           <span class="badge badge-warning" x-show="(m.Total_Soal || 0) === 0">Belum ada kuis</span>
                         </div>
                       </article>
@@ -292,13 +285,14 @@
                 Buka Tautan / File Asli
               </a>
             </div>
-            <a
+            <button
+              type="button"
               class="btn btn-accent"
               x-show="readerMateri && (readerMateri.Total_Soal || 0) > 0"
-              :href="readerMateri ? ('/siswa/belajar/kuis?id=' + encodeURIComponent(readerMateri.ID_Materi)) : '#'"
+              @click="openFeedbackModal(readerMateri)"
             >
               Kerjakan Latihan Soal
-            </a>
+            </button>
           </div>
         </section>
       </main>
@@ -317,6 +311,57 @@
       <a href="/siswa/rapor" class="bottom-nav-item">Rapor</a>
       <a href="/siswa/profil" class="bottom-nav-item">Profil</a>
     </nav>
+
+    <div class="sabilajar-modal-backdrop" x-show="feedbackModalOpen" @click.self="closeFeedbackModal()">
+      <div class="sabilajar-modal-card" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+        <div class="sabilajar-modal-header">
+          <div>
+            <h3 id="feedbackModalTitle" class="sabilajar-modal-title">Sebelum Lanjut Latihan Soal</h3>
+            <div class="lms-view-sub" x-text="readerMateri ? getCleanJudul(readerMateri.Judul_Materi) : ''"></div>
+          </div>
+          <button type="button" class="icon-info-btn" @click="closeFeedbackModal()" :disabled="feedbackSubmitting" aria-label="Tutup">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div class="alert alert-error" x-show="feedbackError" x-text="feedbackError"></div>
+
+        <div x-show="feedbackStep === 'choice'">
+          <p style="margin: 0; font-size: 14px; color: var(--text-main);">Setelah membaca materi ini, bagaimana pemahamanmu?</p>
+          <div class="feedback-choice-grid">
+            <button type="button" class="feedback-choice-btn is-paham" @click="submitFeedbackPaham()" :disabled="feedbackSubmitting">
+              <i data-lucide="check-circle-2"></i>
+              <span x-text="feedbackSubmitting ? 'Menyimpan...' : 'Sudah Paham'"></span>
+            </button>
+            <button type="button" class="feedback-choice-btn is-bingung" @click="chooseFeedbackBingung()" :disabled="feedbackSubmitting">
+              <i data-lucide="help-circle"></i>
+              <span>Masih Bingung</span>
+            </button>
+          </div>
+        </div>
+
+        <form x-show="feedbackStep === 'bingung'" @submit.prevent="submitFeedbackBingung()">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" for="feedbackNoteInput">Bagian mana yang masih membingungkan?</label>
+            <textarea
+              id="feedbackNoteInput"
+              rows="3"
+              class="form-textarea"
+              placeholder="Contoh: Belum paham cara mencari penyebut baru pada langkah 2..."
+              x-model="feedbackNote"
+              required
+            ></textarea>
+          </div>
+          <div class="sabilajar-confirm-actions" style="margin-top: 8px;">
+            <button type="button" class="btn btn-outline" @click="feedbackStep = 'choice'; feedbackError = ''" :disabled="feedbackSubmitting">Kembali</button>
+            <button type="submit" class="btn btn-accent" :disabled="feedbackSubmitting">
+              <span x-show="!feedbackSubmitting">Kirim & Lanjut Latihan Soal</span>
+              <span x-show="feedbackSubmitting">Mengirim...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </body>
 </html>

@@ -3,10 +3,15 @@ document.addEventListener('alpine:init', () => {
     user: null,
     loading: true,
     saving: false,
-        activeView: 'list',
+    activeView: 'list',
     panduanMateri: null,
     editingPanduan: false,
     previewMateri: null,
+    feedbackMateri: null,
+    feedbackList: [],
+    feedbackLoading: false,
+    aksiOpenId: '',
+    aksiPos: { top: 0, left: 0 },
 
     ringkasanMode: 'compose',
     panduanMode: 'compose',
@@ -41,6 +46,17 @@ document.addEventListener('alpine:init', () => {
       const user = window.SabilajarAuth.requireRole(['admin']);
       if (!user) return;
       this.user = user;
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.lms-aksi-wrap') && !e.target.closest('.lms-aksi-menu')) {
+          this.aksiOpenId = '';
+        }
+      });
+      window.addEventListener('scroll', () => {
+        this.aksiOpenId = '';
+      }, true);
+      window.addEventListener('resize', () => {
+        this.aksiOpenId = '';
+      });
       this.loadAll();
     },
 
@@ -208,8 +224,77 @@ document.addEventListener('alpine:init', () => {
         backToList() {
       this.activeView = 'list';
       this.editingPanduan = false;
+      this.aksiOpenId = '';
       this.errorMessage = '';
       this.scrollToTop();
+    },
+
+    get activeAksiMateri() {
+      if (!this.aksiOpenId) return null;
+      return this.materiList.find((m) => String(m.ID_Materi) === String(this.aksiOpenId)) || null;
+    },
+
+    toggleAksiMenu(m, event) {
+      if (!m || !m.ID_Materi) return;
+      if (String(this.aksiOpenId) === String(m.ID_Materi)) {
+        this.aksiOpenId = '';
+        return;
+      }
+      const btn = event.currentTarget;
+      const rect = btn.getBoundingClientRect();
+      const menuWidth = 196;
+      const menuHeight = 250;
+      const left = Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.right - menuWidth));
+      const openUp = rect.bottom + menuHeight > window.innerHeight - 16 && rect.top > menuHeight;
+      const top = openUp ? Math.max(12, rect.top - menuHeight - 6) : Math.min(window.innerHeight - 60, rect.bottom + 6);
+      this.aksiPos = { top: Math.round(top), left: Math.round(left) };
+      this.aksiOpenId = m.ID_Materi;
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
+    },
+
+    closeAksiMenu() {
+      this.aksiOpenId = '';
+    },
+
+    get feedbackPahamCount() {
+      return this.feedbackList.filter((f) => String(f.Status_Paham) === 'paham').length;
+    },
+
+    get feedbackBingungCount() {
+      return this.feedbackList.filter((f) => String(f.Status_Paham) === 'bingung').length;
+    },
+
+    formatTanggalFeedback(val) {
+      if (!val) return '-';
+      if (window.SabilajarUtils && typeof window.SabilajarUtils.formatTanggal === 'function') {
+        return window.SabilajarUtils.formatTanggal(val);
+      }
+      return String(val).slice(0, 10);
+    },
+
+    async openFeedback(m) {
+      if (!m || !m.ID_Materi) return;
+      this.aksiOpenId = '';
+      this.selectedMateri = m;
+      this.feedbackMateri = m;
+      this.activeView = 'feedback';
+      this.feedbackList = [];
+      this.feedbackLoading = true;
+      this.errorMessage = '';
+      this.scrollToTop();
+
+      const res = await window.SabilajarApi.call('lms.feedbackList', { idMateri: m.ID_Materi });
+      this.feedbackLoading = false;
+      if (res.success && Array.isArray(res.data)) {
+        this.feedbackList = res.data;
+      } else {
+        this.errorMessage = res.message || 'Gagal memuat rekap feedback.';
+      }
+      if (window.SabilajarUI && window.SabilajarUI.refreshIcons) {
+        this.$nextTick(() => window.SabilajarUI.refreshIcons());
+      }
     },
 
 
@@ -260,6 +345,7 @@ document.addEventListener('alpine:init', () => {
     },
 
         openPanduan(m) {
+      this.aksiOpenId = '';
       this.selectedMateri = m;
       this.panduanMateri = m;
       this.editingPanduan = false;

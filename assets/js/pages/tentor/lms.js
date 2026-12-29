@@ -7,6 +7,11 @@ document.addEventListener('alpine:init', () => {
     panduanMateri: null,
     editingPanduan: false,
     previewMateri: null,
+    feedbackMateri: null,
+    feedbackList: [],
+    feedbackLoading: false,
+    aksiOpenId: '',
+    aksiPos: { top: 0, left: 0 },
 
     ringkasanMode: 'compose',
     panduanMode: 'compose',
@@ -41,6 +46,17 @@ document.addEventListener('alpine:init', () => {
       const user = window.SabilajarAuth.requireRole(['tentor']);
       if (!user) return;
       this.user = user;
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.lms-aksi-wrap') && !e.target.closest('.lms-aksi-menu')) {
+          this.aksiOpenId = '';
+        }
+      });
+      window.addEventListener('scroll', () => {
+        this.aksiOpenId = '';
+      }, true);
+      window.addEventListener('resize', () => {
+        this.aksiOpenId = '';
+      });
       this.loadAll();
     },
 
