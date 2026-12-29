@@ -393,16 +393,43 @@ document.addEventListener('alpine:init', () => {
     },
 
     async openKuis(materi) {
+      const idMateri = materi.ID_Materi;
+      const cacheKey = 'lms_kuis_' + idMateri;
+      const isSameMateri = this.selectedMateri && String(this.selectedMateri.ID_Materi) === String(idMateri);
       this.selectedMateri = materi;
       this.activeView = 'kuis';
-      this.kuisItems = [];
       this.errorMessage = '';
+      if (!isSameMateri || this.kuisItems.length === 0) {
+        this.kuisItems = [];
+      }
       this.scrollToTop();
 
-      const res = await window.SabilajarApi.call('kuis.get', { idMateri: materi.ID_Materi });
-      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-        this.kuisItems = res.data.map((q) => this.normalizeSoalFromServer(q));
-      } else {
+      const applySoal = (data) => {
+        if (!this.selectedMateri || String(this.selectedMateri.ID_Materi) !== String(idMateri)) return;
+        if (Array.isArray(data) && data.length > 0) {
+          this.kuisItems = data.map((q) => this.normalizeSoalFromServer(q));
+        } else if (this.kuisItems.length === 0) {
+          this.kuisItems = [this.emptySoal()];
+        }
+      };
+
+      const res = await window.SabilajarApi.swr(
+        'kuis.get',
+        { idMateri: idMateri },
+        cacheKey,
+        (cachedOrFresh) => {
+          if (this.saving) return;
+          if (!isSameMateri || this.kuisItems.length === 0) {
+            applySoal(cachedOrFresh);
+          }
+        }
+      );
+
+      if (res.success) {
+        if (!isSameMateri || this.kuisItems.length === 0) {
+          applySoal(res.data);
+        }
+      } else if (this.kuisItems.length === 0) {
         this.kuisItems = [this.emptySoal()];
       }
     },
@@ -512,6 +539,9 @@ document.addEventListener('alpine:init', () => {
         this.errorMessage = res.message || 'Gagal menyimpan soal kuis.';
         this.showToast(this.errorMessage, 'error');
         return;
+      }
+      if (window.SabilajarApi && typeof window.SabilajarApi.clearCache === 'function') {
+        window.SabilajarApi.clearCache('lms_kuis_' + this.selectedMateri.ID_Materi);
       }
       this.activeView = 'list';
       this.showToast(res.message || 'Soal kuis tersimpan.', 'success');
