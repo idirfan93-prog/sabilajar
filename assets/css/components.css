@@ -71,6 +71,20 @@
   color: #ffffff;
 }
 
+.btn-accent:hover:not(:disabled) {
+  background: #d4135d;
+}
+
+.btn-outline-accent {
+  background: var(--bg-surface);
+  color: var(--brand-magenta);
+  border: 1px solid var(--brand-magenta);
+}
+
+.btn-outline-accent:hover:not(:disabled) {
+  background: var(--brand-magenta-soft);
+}
+
 .btn-outline {
   background: var(--bg-surface);
   color: var(--brand-navy);
@@ -886,6 +900,7 @@ button:focus-visible {
   background: var(--bg-surface);
   color: var(--brand-navy);
   box-shadow: var(--shadow-sm);
+  border-bottom: 2px solid var(--brand-magenta);
 }
 
 .lms-view-actions {

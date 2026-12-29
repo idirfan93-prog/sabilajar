@@ -232,7 +232,7 @@
                           </a>
                           <a
                             :href="'/siswa/belajar/kuis?id=' + encodeURIComponent(m.ID_Materi)"
-                            class="btn btn-outline"
+                            class="btn btn-outline-accent"
                             x-show="(m.Total_Soal || 0) > 0"
                             x-text="(m.Total_Soal || 0) >= 5 ? 'Latihan 5 Soal' : 'Latihan ' + m.Total_Soal + ' Soal'"
                           ></a>
@@ -293,7 +293,7 @@
               </a>
             </div>
             <a
-              class="btn btn-primary"
+              class="btn btn-accent"
               x-show="readerMateri && (readerMateri.Total_Soal || 0) > 0"
               :href="readerMateri ? ('/siswa/belajar/kuis?id=' + encodeURIComponent(readerMateri.ID_Materi)) : '#'"
             >
