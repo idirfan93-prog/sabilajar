@@ -52,14 +52,15 @@
 
         <section x-show="activeSection === 'hub'">
           <div class="belajar-hub-grid">
-            <button type="button" class="belajar-hub-card is-active-feature" @click="openSection('lms')">
+                        <button type="button" class="belajar-hub-card is-active-feature" @click="openSection('lms_elemen')">
               <span class="belajar-hub-icon"><i data-lucide="book-open"></i></span>
               <div>
                 <h2 class="belajar-hub-title">Materi &amp; Kuis</h2>
-                <div class="belajar-hub-meta tabular-nums" x-text="loading ? 'Memuat modul...' : (materiList.length + ' modul tersedia')"></div>
+                <div class="belajar-hub-meta tabular-nums" x-text="loading ? 'Memuat modul...' : (elemenList.length + ' elemen · ' + materiList.length + ' modul')"></div>
               </div>
               <span class="badge badge-success">Aktif</span>
             </button>
+
 
             <button type="button" class="belajar-hub-card is-soon" @click="notifyComingSoon('Tantangan Harian')">
               <span class="belajar-hub-icon icon-amber"><i data-lucide="flame"></i></span>
@@ -90,24 +91,60 @@
           </div>
         </section>
 
-        <section x-show="activeSection === 'lms'">
+                <section x-show="activeSection === 'lms_elemen'">
           <div class="belajar-back-row">
             <button type="button" class="btn btn-outline btn-xs" @click="backToHub()">
               <i data-lucide="arrow-left"></i>
               <span>Menu Belajar</span>
             </button>
-            <span class="badge badge-sky tabular-nums" x-show="!loading" x-text="filteredMateri.length + ' modul'"></span>
+            <span class="badge badge-sky tabular-nums" x-show="!loading" x-text="elemenList.length + ' elemen'"></span>
+          </div>
+
+          <div x-show="loading" class="skeleton"></div>
+
+          <div class="empty-state" x-show="!loading && elemenList.length === 0">
+            <div class="empty-state-title">Belum Ada Materi Tersedia</div>
+            <p>Materi belajar dan latihan soal dari tentor akan tampil di sini.</p>
+          </div>
+
+          <div class="elemen-list" x-show="!loading && elemenList.length > 0">
+            <template x-for="(el, idx) in elemenList" :key="el.key">
+              <button type="button" class="elemen-card" @click="openElemen(el.key)">
+                <div class="elemen-card-left">
+                  <span class="elemen-num tabular-nums" x-text="idx + 1"></span>
+                  <div class="elemen-info">
+                    <h2 class="elemen-title" x-text="el.label"></h2>
+                    <div class="elemen-sub tabular-nums" x-text="el.total + ' modul · ' + el.selesai + '/' + el.total + ' selesai'"></div>
+                    <div class="elemen-progress-wrap">
+                      <div class="elemen-progress-fill" :style="'width:' + el.percent + '%'"></div>
+                    </div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="elemen-arrow"></i>
+              </button>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeSection === 'lms'">
+          <div class="belajar-back-row">
+            <button type="button" class="btn btn-outline btn-xs" @click="backToElemen()">
+              <i data-lucide="arrow-left"></i>
+              <span>Daftar Elemen</span>
+            </button>
+            <span class="badge badge-sky" x-text="selectedElemenLabel + ' · ' + filteredMateri.length + ' modul'"></span>
           </div>
 
           <div class="lms-filter-bar" x-show="materiList.length > 0">
             <input type="search" class="form-input" placeholder="Cari judul atau bab materi..." x-model="searchQuery">
-            <select class="form-select" x-model="filterMapel" x-show="mapelOptions.length > 0">
+            <select class="form-select" x-model="filterMapel" x-show="mapelOptions.length > 1">
               <option value="">Semua Mata Pelajaran</option>
               <template x-for="mp in mapelOptions" :key="mp">
                 <option :value="mp" x-text="mp"></option>
               </template>
             </select>
           </div>
+
 
           <div x-show="loading" class="skeleton"></div>
 
